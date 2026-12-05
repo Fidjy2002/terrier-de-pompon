@@ -1,6 +1,6 @@
 // Service worker du terrier de Pompon : tout le site est mis en cache pour jouer hors ligne.
 // VERSION est recalculée par outils/build.py à chaque publication.
-const VERSION = "bcf3d395a508";
+const VERSION = "4e8ddb30e1b7";
 const CACHE = "pompon-" + VERSION;
 const FICHIERS = [
   "./",
