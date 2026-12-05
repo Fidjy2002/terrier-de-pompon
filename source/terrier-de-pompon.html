@@ -108,6 +108,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .word.sent .slot{font-family:"Baloo 2",sans-serif;min-width:4em}
 .word .slot.full{color:var(--ink)}
 .word .slot.end{margin-left:0;min-width:.8em}
+.word .slot.big{min-width:3.5em}
+.tiles.rl{flex-direction:column;align-items:center}
+.tiles.rl button{width:min(100%,320px);font-size:28px;letter-spacing:.02em;text-transform:none}
 #mPic.many{font-size:clamp(40px,13cqi,64px)}
 .word.ok .slot{color:light-dark(#257a3c,#7fd88f);border-color:light-dark(#257a3c,#7fd88f)}
 .word .slot.fix{color:var(--mag);border-color:var(--mag)}
@@ -225,6 +228,7 @@ html.jeu #pad2 button{grid-column:auto!important}
   html.jeu .msg{font-size:14px}
 }
 html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
+@media (max-height:700px){html.jeu .tiles.rl{flex-direction:row;flex-wrap:wrap}html.jeu .tiles.rl button{width:auto;min-width:44%;min-height:50px;font-size:22px;padding:4px 10px}}
 @media (max-height:540px){
   html.jeu .wrap.game{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
   html.jeu .sheet{--cw:clamp(28px,7.2dvh,66px);gap:3px}
@@ -232,6 +236,7 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
   html.jeu .tiles{gap:6px}
   html.jeu .tiles button{min-width:48px;min-height:46px;font-size:24px;padding:0 12px}
   html.jeu .tiles.wide button{font-size:17px;padding:4px 12px}
+  html.jeu .tiles.rl{flex-direction:row}html.jeu .tiles.rl button{width:auto;min-width:42%;min-height:36px;font-size:18px;padding:2px 10px}
   html.jeu #mPic{font-size:clamp(40px,12dvh,64px)}
   html.jeu .word{font-size:clamp(26px,8cqi,40px)}
   html.jeu .consigne{font-size:15px}
@@ -441,7 +446,7 @@ const LEVELS=[
 LEVELS.forEach(l=>l.gen=()=>pick(l.kinds)());
 
 /* ---------- Sauvegarde ---------- */
-let save={chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0]};
+let save={chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0],relecture:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem("pixa")||"null");if(s&&Array.isArray(s.calcul))Object.assign(save,s);else{const o=JSON.parse(localStorage.getItem("pixa-calcul")||"null");if(o&&Array.isArray(o.stars))save.calcul=o.stars}}catch(e){}
 ["mots","accords"].forEach(k=>{if(!Array.isArray(save[k]))save[k]=[0,0,0,0,0]});
 if(!Array.isArray(save.heure))save.heure=[0,0,0,0,0];
@@ -518,6 +523,7 @@ const GAMES=[
  {id:"mots",t:"Les mots du terrier",m:"Français",d:"Syllabes, sons et mots à bien écrire. Écoute, puis aide Pompon à remettre les mots en ordre&nbsp;!",c:"#3aa655",ic:'<svg viewBox="0 0 80 80"><ellipse cx="40" cy="50" rx="30" ry="22" fill="#5a3b22"/><text x="40" y="58" font-family="Baloo 2" font-size="26" font-weight="800" text-anchor="middle" fill="#fff">Ab</text></svg>'},
  {id:"heure",t:"L'horloge du jardin",m:"Maths",d:"Lis l'heure et place les aiguilles pour que Pompon arrive à temps à la récolte.",c:"#ffc83d",ic:'<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#ffc83d" stroke="#fff" stroke-width="4"/><path d="M40 40 V20 M40 40 L54 48" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/></svg>'},
  {id:"accords",t:"La ronde des accords",m:"Français",d:"Singulier ou pluriel ? Aide les lapins de la ronde à bien s'accorder.",c:"#8c6bd1",ic:'<svg viewBox="0 0 80 80"><ellipse cx="32" cy="22" rx="5" ry="14" fill="#8c6bd1"/><ellipse cx="48" cy="22" rx="5" ry="14" fill="#8c6bd1"/><circle cx="40" cy="46" r="18" fill="#8c6bd1"/><circle cx="34" cy="44" r="2.5" fill="#fff"/><circle cx="46" cy="44" r="2.5" fill="#fff"/></svg>'},
+ {id:"relecture",t:"La relecture de Pompon",m:"Français",d:"Pompon a écrit des mots, mais un seul est sans faute&nbsp;! Trouve le mot bien écrit.",c:"#e84d8a",ic:'<svg viewBox="0 0 80 80"><rect x="16" y="10" width="44" height="58" rx="6" fill="#fff" stroke="#e84d8a" stroke-width="4"/><path d="M24 26h28M24 38h28M24 50h16" stroke="#e84d8a" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="54" r="11" fill="none" stroke="#3a2414" stroke-width="4"/><path d="M60 62l8 8" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/></svg>'},
  {id:"chemin",t:"Le chemin de Pompon",m:"Logique",d:"Programme le trajet de Pompon avec des flèches pour qu'il atteigne la carotte sans se cogner.",c:"#4aa8ff",ic:'<svg viewBox="0 0 80 80"><rect x="8" y="8" width="64" height="64" rx="12" fill="#9fd68a"/><path d="M20 24 H52 V56" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/><circle cx="20" cy="24" r="7" fill="#d9a574"/><path d="M46 46 h12 l-6 20Z" fill="#f26b1d"/><path d="M52 46 q-6 -8 -3 -12 q3 4 3 12 q0 -8 5 -11 q1 6 -5 11" fill="#3aa655"/></svg>'}
 ];
 $("#rsAsk").onclick=()=>{$("#rsAsk").hidden=true;$("#rsDone").hidden=true;$("#rsBox").hidden=false};
@@ -539,6 +545,7 @@ const DEF={
  pose:{t:"L'atelier des opérations posées",d:"Additions et soustractions en colonnes. Tape chaque chiffre dans la case qui brille, de droite à gauche. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>PLEVELS,start:l=>pstart(l)},
  mots:{t:"Les mots du terrier",d:"Syllabes, sons et mots à bien écrire. Touche 🔊 pour écouter le mot, puis les étiquettes dans le bon ordre. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>MLEVELS,start:l=>mstart(l)},
  chemin:{t:"Le chemin de Pompon",d:"Initiation au codage : écris une suite de flèches, puis appuie sur ▶ pour que Pompon la suive jusqu'à la carotte. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>CLEVELS,start:l=>cstart(l)},
+ relecture:{t:"La relecture de Pompon",d:"Pompon a écrit plusieurs fois le même mot, mais un seul est bien écrit. Touche 🔊 pour écouter, lis bien chaque mot, puis touche le bon. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>RLEVELS,start:l=>mstart(l,"relecture")},
  accords:{t:"La ronde des accords",d:"Singulier ou pluriel, masculin ou féminin, accord du verbe avec le sujet. Touche la bonne étiquette. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>ALEVELS,start:l=>mstart(l,"accords")}
 };
 function renderLevels(gid){
@@ -798,7 +805,8 @@ $("#mSay").hidden=!canSay;
 $("#mSay").onclick=()=>{if(W)speak(W.q.say)};
 
 let W=null;
-function mstart(l,gid="mots"){W={l,gid,L:gid==="accords"?ALEVELS:MLEVELS,n:0,score:0,good:0,combo:0,used:new Set()};$("#mUnit").textContent=gid==="accords"?"Question":"Mot";$("#mLv").textContent="Niveau "+(l+1);show("mots");mnext()}
+const WLV={mots:()=>MLEVELS,accords:()=>ALEVELS,relecture:()=>RLEVELS};
+function mstart(l,gid="mots"){W={l,gid,L:WLV[gid](),n:0,score:0,good:0,combo:0,used:new Set()};$("#mUnit").textContent=gid==="accords"?"Question":"Mot";$("#mLv").textContent="Niveau "+(l+1);show("mots");mnext()}
 function mnext(){
   if(W.n>=10)return mfinish();
   let q,k=0;if(RES){q=RES;RES=null}else do{q=W.L[W.l].gen()}while(W.used.has(q.key)&&++k<60);CUR=[W.gid,W];W.used.add(q.key);
@@ -812,10 +820,10 @@ function mdraw(){
   let mid="";
   if(W.state==="sol")mid=`<span class="slot fix">${esc(q.mode==="order"?q.ans.join(""):q.fills?q.fills[q.tiles.indexOf(q.ans)]:q.ans)}</span>`;
   else if(q.mode==="order")mid=q.ans.map((_,i)=>{const t=W.sel[i];return `<span class="slot ${t!=null?"full":""}">${t!=null?esc(q.tiles[t]):"&nbsp;"}</span>`}).join("");
-  else if(q.gap)mid=`<span class="slot ${q.end?"end ":""}${W.pickd!=null?"full":""}">${W.pickd!=null?esc(W.pickd):"&nbsp;"}</span>`;
+  else if(q.gap)mid=`<span class="slot ${q.end?"end ":""}${q.big?"big ":""}${W.pickd!=null?"full":""}">${W.pickd!=null?esc(W.pickd):"&nbsp;"}</span>`;
   const w=$("#mWord");w.className="word"+(q.sent?" sent":"")+(W.state==="ok"?" ok":"");
   w.innerHTML=q.text?`<span>${esc(q.text)}</span>`:`${q.pre?`<span>${esc(q.pre)}</span>`:""}${mid}${q.post?`<span>${esc(q.post)}</span>`:""}`;
-  const T=$("#mTiles");T.className="tiles"+(q.wide?" wide":"");
+  const T=$("#mTiles");T.className="tiles"+(q.wide?" wide":"")+(q.rl?" rl":"");
   T.innerHTML=q.tiles.map((t,i)=>{const used=q.mode==="order"?W.sel.includes(i):W.off.has(i);return `<button data-i="${i}" ${used?"disabled":""}>${esc(t)}</button>`}).join("");
   $("#mDel").hidden=q.mode!=="order";
   $("#castle3").innerHTML=castleSVG(W.good,"m");
@@ -910,6 +918,28 @@ const ALEVELS=[
  {t:"La grande ronde",d:"Tout le groupe s'accorde, et tout mélangé",kinds:[()=>AK.gn(),()=>AK.gn(),()=>AK.adjEnd(),()=>AK.adjEnd(),()=>AK.verbe(),()=>AK.marque()]}
 ];
 ALEVELS.forEach(l=>l.gen=()=>pick(l.kinds)());
+
+/* ---------- La relecture de Pompon (français CE1) ---------- */
+const rw=s=>{const [we,bad,tip]=s.split("|"),m=we.match(/^([^\p{Extended_Pictographic}]+)(.+)$/u);return {w:m[1],e:m[2],bad:bad.split(","),tip}};
+const RSON=["mouton🐑|muton,moutan|Le son « ou » s'écrit avec deux lettres : o et u.","poisson🐟|pouasson,poissont|Le son « oi » s'écrit o-i.","étoile⭐|étoale,étouale|Le son « oi » s'écrit o-i.","lapin🐰|lapain,lapun|Ici, le son « in » s'écrit simplement i-n.","maison🏠|mèson,maisson|Le son « è » s'écrit a-i. Entre deux voyelles, un seul s chante « z ».","bateau⛵|batau,bato|À la fin du mot, le son « o » s'écrit e-a-u.","gâteau🎂|gâtau,gatô|À la fin du mot, le son « o » s'écrit e-a-u.","chapeau🎩|chapo,chapau|À la fin du mot, le son « o » s'écrit e-a-u.","cadeau🎁|cado,cadau|À la fin du mot, le son « o » s'écrit e-a-u.","montagne⛰️|montagnie,montanie|Le son « gne » s'écrit g-n.","champignon🍄|champinion,champignion|Le son « gne » s'écrit g-n.","éléphant🐘|éléfant,éléphan|Le son « f » s'écrit p-h, et il y a un t muet à la fin.","dauphin🐬|daufin,dauphain|Le son « f » s'écrit p-h, le son « in » s'écrit i-n.","orange🍊|orenge,oranje|Le son « an » s'écrit a-n. Devant e, la lettre g chante « j ».","enfant🧒|anfant,enfan|Le mot commence par « en » et finit par « ant ».","fleur🌸|fleure,flure|Le son « eu » s'écrit e-u. Pas de e à la fin.","feuille🍃|feuie,feulle|À la fin, le son « euille » s'écrit e-u-i-l-l-e.","grenouille🐸|grenouie,grenouye|À la fin, le son « ouille » s'écrit o-u-i-l-l-e.","abeille🐝|abeye,abeie|À la fin, le son « eille » s'écrit e-i-l-l-e.","train🚂|trin,trein|Ici, le son « in » s'écrit a-i-n.","main✋|min,mein|Ici, le son « in » s'écrit a-i-n.","citrouille🎃|citrouye,sitrouille|Devant i, la lettre c chante « s ». À la fin : o-u-i-l-l-e."].map(rw);
+const RMUET=["loup🐺|lou,loud|Pense à « louve » : il y a un p muet à la fin.","chat🐱|cha,chas|Pense à « chaton » : il y a un t muet à la fin.","souris🐭|souri,sourit|Ce mot finit par un s muet.","lit🛏️|li,lis|Ce mot finit par un t muet.","dent🦷|dan,den|Pense à « dentiste » : il y a un t muet à la fin.","escargot🐌|escargo,escargau|Ce mot finit par un t muet.","renard🦊|renar,renart|Pense à « renarde » : il y a un d muet à la fin.","riz🍚|ri,ris|Ce mot finit par un z muet.","nez👃|né,nè|Ce mot finit par un z muet.","pied🦶|pié,piet|Ce mot finit par un d muet.","bras💪|bra,brat|Ce mot finit par un s muet.","serpent🐍|serpant,serpen|Pense à « serpentin » : le mot finit par « ent ».","haricot🫘|aricot,haricau|Il commence par un h muet et finit par un t muet.","hibou🦉|ibou,hibout|Il commence par un h qu'on n'entend pas.","gant🧤|gan,gand|Ce mot finit par un t muet.","lait🥛|lai,lè|Pense à « laitier » : il y a un t muet à la fin.","chocolat🍫|chocola,chocolas|Pense à « chocolatier » : il y a un t muet à la fin.","robot🤖|robo,robeau|Ce mot finit par un t muet.","homme👨|omme,hom|Il commence par un h muet et il a deux m.","bois🪵|boi,bwa|Ce mot finit par un s muet.","chaud🔥|chau,cho|Pense à « chaude » : il y a un d muet à la fin."].map(rw);
+const RDOUBLE=["pomme🍎|pome,pomm|Ce mot a deux m et un e à la fin.","carotte🥕|carote,carrote|Un seul r, mais deux t.","ballon🎈|balon,ballont|Ce mot a deux l.","lunettes👓|lunetes,lunnettes|Un seul n, mais deux t.","poussin🐥|pousin,pouçin|Entre deux voyelles, il faut deux s pour chanter « s ».","tasse☕|tase,tace|Entre deux voyelles, il faut deux s pour chanter « s ».","échelle🪜|échele,échèlle|Ce mot a deux l. Devant deux l, pas d'accent sur le e.","girafe🦒|giraffe,girrafe|Attention, piège : un seul r et un seul f !","tomate🍅|tommate,tomatte|Attention, piège : pas de lettre double dans ce mot.","coccinelle🐞|cocinelle,coccinele|Deux c au début, deux l à la fin.","lettre✉️|letre,lèttre|Ce mot a deux t. Devant deux t, pas d'accent sur le e.","hérisson🦔|hérison,érisson|Il commence par un h muet et il a deux s.","chaussette🧦|chausette,chaussete|Deux s et deux t.","bouteille🍾|boutteille,bouteile|Un seul t, mais deux l.","pizza🍕|piza,pitza|Ce mot a deux z.","marron🌰|maron,marrond|Ce mot a deux r.","tortue🐢|torrtue,torttue|Attention, piège : pas de lettre double dans ce mot.","couronne👑|courone,courrone|Un seul r, mais deux n.","crocodile🐊|crocodille,croccodile|Attention, piège : pas de lettre double dans ce mot.","grotte🪨|grote,grotes|Ce mot a deux t et un e à la fin."].map(rw);
+const RDEFI=["papillon🦋|papiyon,papillion,pappillon|Le son « ill » s'écrit i-l-l, avec un seul p.","parapluie☂️|paraplui,parapluit,parrapluie|Un seul r, et un e muet à la fin.","pingouin🐧|pingoin,pinguin,pingouain|« pin » puis « gouin » : o-u-i-n.","kangourou🦘|kangourout,cangourou,kangouroux|Il commence par un k et finit par « ou ».","ordinateur💻|ordinateure,hordinateur,ordinnateur|Pas de h, un seul n, pas de e à la fin.","téléphone📞|téléfone,tèléphone,téléphonne|Le son « f » s'écrit p-h, et deux accents aigus.","chaussure👟|chossure,chaussurre,chausure|Le son « o » s'écrit a-u, et il faut deux s.","citron🍋|sitron,citronn,cittron|Devant i, la lettre c chante « s ».","fourchette🍴|fourchète,fourchete,fourrchette|À la fin, « ette » avec deux t.","pantalon👖|pentalon,pantalont,panttalon|« pan » s'écrit a-n, pas de lettre muette à la fin.","hélicoptère🚁|élicoptère,hélicoptaire,héllicoptère|Il commence par un h muet et finit par « ère ».","squelette💀|skelette,squelète,squellette|Le son « k » s'écrit q-u, et il faut deux t.","écureuil🐿️|écureuille,écureil,équreuil|À la fin, le son « euil » s'écrit e-u-i-l, sans e.","cerise🍒|cerize,serise,cerrise|Un seul s qui chante « z » entre deux voyelles.","violon🎻|viollon,violont,viaulon|Un seul l, pas de lettre muette à la fin.","château🏰|chateau,châtau,chatô|Un accent circonflexe sur le a, et « eau » à la fin.","ananas🍍|anana,annanas,ananat|Un seul n à chaque fois, et un s à la fin.","requin🦈|recin,requain,requint|Le son « k » s'écrit q-u, le son « in » s'écrit i-n.","chameau🐫|chamo,chamau,chammeau|Un seul m, et « eau » à la fin.","dinosaure🦕|dinosore,dinausaure,dinosaur|Le son « o » s'écrit a-u, et il y a un e à la fin.","araignée🕷️|aragnée,araignèe,araigné|Le son « gne » s'écrit g-n, et le mot finit par « ée ».","parachute🪂|parachutte,parrachute,parachut|Un seul r, un seul t, et un e à la fin."].map(rw);
+const RINV=["Pompon aime ___ les carottes.|🥕|beaucoup|boucoup,beaucou,baucoup|On entend « beau » et « coup ».","Le lapin joue ___ son ami.|⚽|avec|avek,avèc,avecque|Il finit par la lettre c.","Pompon dort ___ son terrier.|😴|dans|dan,dant,dens|Il finit par un s qu'on n'entend pas.","Le hibou sort ___ la nuit.|🦉|toujours|toujour,toujoure,tojours|Il finit par un s muet.","Il range ses jouets ___ le goûter.|🧸|après|aprè,aprai,apprès|Un seul p, un accent grave et un s muet.","Nous irons au parc ___.|🌳|demain|demin,deumain,demein|Il finit comme « main ».","Le chat dort ___ la table.|🐱|sous|sou,souse,sout|Il finit par un s muet.","Pompon se cache ___ l'arbre.|🌳|derrière|dérière,derière,dérrière|Il y a deux r, et pas d'accent sur le premier e.","Ma sœur vient ___.|👧|aussi|ausi,ossi,aussit|Il y a deux s.","Il pleut ___ en automne.|🌧️|souvent|souvant,souven,souvan|Il finit par « ent ».","Je me lave les mains ___ de manger.|🧼|avant|avan,avent,avand|Il finit par un t muet.","Pompon a ___ mangé !|🤢|trop|trot,tro,trau|Il finit par un p muet.","Je dors ___ ma mamie.|👵|chez|ché,chè,chait|Il finit par un z.","___ pleures-tu ?|😢|Pourquoi|Pourquoa,Pourkoi,Pourcoi|On le coupe en « pour » et « quoi ».","Il rit ___ c'est drôle.|😂|parce que|parsque,parce queu,parceque|Ce sont deux mots : « parce » et « que ».","Mon anniversaire, c'est ___ !|🎂|bientôt|biantôt,bientau,bientot|On entend « bien » et « tôt », avec un accent circonflexe.","Je suis ___ content !|😊|très|trè,trai,trés|Il a un accent grave et un s muet.","Pompon veut ___ une carotte.|🥕|encore|ancore,encor,encorre|Il commence comme « en » et finit par un e.","___, il fait beau.|☀️|Aujourd'hui|Aujourdui,Ojourd'hui,Aujour d'hui|Un seul mot, avec une apostrophe au milieu.","Viens ici ___ !|👉|maintenant|maintenan,mintenant,maintenent|Il commence comme « main » et finit par « nant ».","Pompon est ___ là !|🐰|déjà|déja,dèja,dejà|Deux accents : un aigu sur le é, un grave sur le à.","Je mets mon bonnet ___ il fait froid.|🧣|car|quar,kar,care|Trois lettres seulement : c-a-r.","Il y a des fleurs ___ dans le pré.|🌼|partout|partou,partoux,partoud|On entend « par » et « tout », avec un t muet à la fin."].map(s=>{const [t,e,a,bad,tip]=s.split("|");return {t,e,a,bad:bad.split(","),tip}});
+const RK={
+ mot(list,k){const o=pick(list);
+   return {key:"rw"+o.w,mode:"choice",wide:1,rl:1,cons:"Quel mot est bien écrit ?",pic:o.e,say:o.w,pre:"",post:"",gap:1,big:1,tiles:shuf([o.w,...shuf(o.bad).slice(0,k-1)]),ans:o.w,sol:o.w,h:o.tip}},
+ inv(){const o=pick(RINV),[pre,post]=o.t.split("___"),s=o.t.replace("___",o.a);
+   return {key:"ri"+o.a,mode:"choice",wide:1,rl:1,sent:1,cons:"Quel mot est bien écrit ?",pic:o.e,say:s,pre,post,gap:1,tiles:shuf([o.a,...o.bad]),ans:o.a,sol:o.a,after:s,h:o.tip}}
+};
+const RLEVELS=[
+ {t:"Les sons complexes",d:"ou, oi, eau, gn, ph, ouille… : 3 mots, un seul bien écrit",kinds:[()=>RK.mot(RSON,3)]},
+ {t:"Les lettres muettes",d:"loup, chat, souris, hibou : les lettres qu'on n'entend pas",kinds:[()=>RK.mot(RMUET,3)]},
+ {t:"Les lettres doubles",d:"pomme, carotte, ballon… et les pièges sans lettre double",kinds:[()=>RK.mot(RDOUBLE,3)]},
+ {t:"Les mots invariables",d:"beaucoup, toujours, derrière… dans une phrase, 4 choix",kinds:[()=>RK.inv()]},
+ {t:"Le défi du relecteur",d:"Mots plus longs, 4 choix, et tous les pièges mélangés",kinds:[()=>RK.mot(RDEFI,4),()=>RK.mot(RDEFI,4),()=>RK.mot(RDEFI,4),()=>RK.mot([...RSON,...RMUET,...RDOUBLE].filter(o=>o.bad.length>=2),3),()=>RK.inv()]}
+];
+RLEVELS.forEach(l=>l.gen=()=>pick(l.kinds)());
 
 /* ---------- L'horloge du jardin ---------- */
 const hfmt=t=>{t=((t%720)+720)%720;return `${Math.floor(t/60)||12} h ${String(t%60).padStart(2,"0")}`};
@@ -1196,7 +1226,7 @@ const RUN={
  heure:{v:"heure",tot:10,u:"Question",get:()=>H,set:s=>{H=s},next:()=>hnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#hzLv").textContent="Niveau "+(s.l+1)}},
  chemin:{v:"chemin",tot:CNB,u:"Chemin",qk:"p",get:()=>C,set:s=>{C=s},next:()=>cnext(),done:s=>!!s.fin||s.tries>=2,keep:["tries"],hdr:s=>{$("#chLv").textContent="Niveau "+(s.l+1)}}
 };
-RUN.accords={...RUN.mots,u:"Question"};
+RUN.accords={...RUN.mots,u:"Question"};RUN.relecture={...RUN.mots};
 const encS=o=>JSON.stringify(o,(k,v)=>v instanceof Set?{__s:[...v]}:v instanceof Map?{__m:[...v]}:typeof v==="function"?undefined:v);
 const decS=t=>JSON.parse(t,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?(v.__s?new Set(v.__s):v.__m?new Map(v.__m):v):v);
 function snap(){
@@ -1207,7 +1237,7 @@ function snap(){
 function resume(gid){
   const e=save.encours&&save.encours[gid],R=RUN[gid];if(!e||!R)return;
   let s;try{s=decS(e.d)}catch(err){delete save.encours[gid];persist();return DEF[gid].start(0)}
-  if(gid==="mots"||gid==="accords")s.L=gid==="accords"?ALEVELS:MLEVELS;
+  if(WLV[gid])s.L=WLV[gid]();
   if(canSay)speechSynthesis.cancel();
   EP++;R.hdr(s);show(R.v);
   const keep={};R.keep.forEach(k=>keep[k]=s[k]);
