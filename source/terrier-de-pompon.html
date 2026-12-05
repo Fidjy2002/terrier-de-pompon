@@ -266,6 +266,11 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
   html.jeu .ch-prog{min-height:52px}
   html.jeu .pill{min-height:40px;padding:4px 12px}
 }
+/* ---------- Partie en cours (reprise) ---------- */
+.resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,var(--tq) 16%,var(--card));border:2px solid var(--tq);font-weight:800}
+.resume .txt{flex:1 1 220px}.resume small{display:block;font-weight:700;color:var(--soft)}
+.resume .btn{min-height:48px}
+.g .enc{align-self:flex-start;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--tq);color:#fff}
 </style>
 </head>
 <body>
@@ -304,6 +309,7 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
     <p style="color:var(--soft);margin:6px 0 0" id="lvDesc"></p>
     <div class="meth" id="meth" hidden><span>Soustraction posée, comme en classe :</span><button data-m="compensation">Par compensation</button><button data-m="cassage">Par cassage</button></div>
   </div>
+  <div class="wrap" id="resumeWrap" hidden><div class="resume" id="resume"></div></div>
   <div class="wrap levels" id="levels"></div>
 </section>
 
@@ -397,6 +403,7 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
 <script>
 {
 const $=s=>document.querySelector(s);
+let EP=0;const setTimeout=(f,ms)=>{const ep=EP;return window.setTimeout(()=>{if(ep===EP)f()},ms)};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 /* ---------- Niveaux (programme CE1) ---------- */
@@ -499,7 +506,7 @@ function castleSVG(lit,id){
 
 /* ---------- Navigation ---------- */
 const views=["home","levels","play","pose","mots","heure","chemin","end"];
-function show(v){views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=totStars()}
+function show(v){if(!["play","pose","mots","heure","chemin"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=totStars()}
 function route(){const h=location.hash.slice(1);if(DEF[h]){renderLevels(h);show("levels")}else{renderHome();show("home")}}
 $("#home").onclick=()=>{location.hash="accueil";route()};
 window.addEventListener("hashchange",route);
@@ -521,7 +528,7 @@ function renderHome(){
   $("#games").innerHTML=GAMES.map(g=>{const p=!!DEF[g.id];return `<button class="g ${p?"play":"soon"}" data-g="${g.id}" ${p?"":'aria-disabled="true"'}>
    <div class="ic" style="background:color-mix(in srgb,${g.c} 20%,transparent)">${g.ic}</div>
    <span class="tag ${g.m==="Français"?"fr":g.m==="Logique"?"lo":""}">${g.m} · CE1</span><h3>${g.t}</h3><p>${g.d}</p>
-   <span class="cta">${p?"Jouer":"Bientôt"}</span></button>`}).join("");
+   ${save.encours&&save.encours[g.id]?`<span class="enc">⏸ Partie en cours</span>`:""}<span class="cta">${p?(save.encours&&save.encours[g.id]?"Reprendre":"Jouer"):"Bientôt"}</span></button>`}).join("");
   document.querySelectorAll(".g.play").forEach(b=>b.onclick=()=>{location.hash=b.dataset.g;route()});
 }
 
@@ -542,6 +549,7 @@ function renderLevels(gid){
    <span class="n">${open?i+1:"🔒"}</span><b>${l.t}</b><small>${l.d}</small>
    <span class="st">${"★".repeat(stars[i])}${"☆".repeat(3-stars[i])}</span></button>`}).join("");
   document.querySelectorAll(".lv:not([disabled])").forEach(b=>b.onclick=()=>D.start(+b.dataset.l));
+  rbanner(gid);
 }
 
 /* ---------- Partie ---------- */
@@ -554,7 +562,7 @@ document.addEventListener("keydown",e=>{if($("#v-pose").classList.contains("on")
 function start(l){G={l,n:0,score:0,good:0,combo:0,q:null,input:"",tries:0,busy:false,used:new Set()};$("#hLv").textContent="Niveau "+(l+1);show("play");next()}
 function next(){
   if(G.n>=10)return finish();
-  let q,k=0;do{q=LEVELS[G.l].gen()}while(G.used.has(q.txt)&&++k<50);G.used.add(q.txt);
+  let q,k=0;if(RES){q=RES;RES=null}else do{q=LEVELS[G.l].gen()}while(G.used.has(q.txt)&&++k<50);CUR=["calcul",G];G.used.add(q.txt);
   Object.assign(G,{q,input:"",tries:0,busy:false});G.n++;
   $("#msg").textContent="";$("#msg").className="msg";draw();
 }
@@ -593,6 +601,7 @@ function finish(){
   endScreen("calcul",G.l,st,`${G.good} bonnes réponses sur 10 · ${G.score} points${st?"":" · Il faut 5 bonnes réponses pour gagner une étoile."}`);
 }
 function endScreen(gid,l,st,txt){
+  CUR=null;if(save.encours)delete save.encours[gid];
   const D=DEF[gid];save[gid][l]=Math.max(save[gid][l],st);persist();
   $("#eStars").textContent="★".repeat(st)+"☆".repeat(3-st);
   $("#eTitle").textContent=st===3?"Le potager déborde de carottes !":st?"Bien joué, petit lapin !":"Pompon a besoin de toi encore une fois";
@@ -673,7 +682,7 @@ pad2.onclick=e=>{const k=e.target.closest("button")?.dataset.k;if(k)pkey(+k)};
 function pstart(l){P={l,i:0,perfect:0,used:new Set()};$("#pLv").textContent="Niveau "+(l+1);show("pose");pnext()}
 function pnext(){
   if(P.i>=6)return pfinish();
-  let q,k=0;do{q=PLEVELS[P.l].gen()}while(P.used.has(q.key)&&++k<50);P.used.add(q.key);
+  let q,k=0;if(RES){q=RES;RES=null}else do{q=PLEVELS[P.l].gen()}while(P.used.has(q.key)&&++k<50);CUR=["pose",P];P.used.add(q.key);
   Object.assign(P,{q,s:0,err:0,errs:0,busy:false});P.i++;psheet();pact();
 }
 function psheet(){
@@ -792,7 +801,7 @@ let W=null;
 function mstart(l,gid="mots"){W={l,gid,L:gid==="accords"?ALEVELS:MLEVELS,n:0,score:0,good:0,combo:0,used:new Set()};$("#mUnit").textContent=gid==="accords"?"Question":"Mot";$("#mLv").textContent="Niveau "+(l+1);show("mots");mnext()}
 function mnext(){
   if(W.n>=10)return mfinish();
-  let q,k=0;do{q=W.L[W.l].gen()}while(W.used.has(q.key)&&++k<60);W.used.add(q.key);
+  let q,k=0;if(RES){q=RES;RES=null}else do{q=W.L[W.l].gen()}while(W.used.has(q.key)&&++k<60);CUR=[W.gid,W];W.used.add(q.key);
   Object.assign(W,{q,sel:[],pickd:null,off:new Set(),tries:0,busy:false,state:""});W.n++;
   $("#mMsg").textContent="";$("#mMsg").className="msg";mdraw();speak(q.say);
 }
@@ -951,7 +960,7 @@ let H=null;
 function hstart(l){H={l,n:0,score:0,good:0,combo:0,used:new Set()};$("#hzLv").textContent="Niveau "+(l+1);show("heure");hnext()}
 function hnext(){
   if(H.n>=10)return hfinish();
-  let q,k=0;do{q=hgen(H.l)}while(H.used.has(q.mode+q.t)&&++k<50);H.used.add(q.mode+q.t);
+  let q,k=0;if(RES){q=RES;RES=null}else do{q=hgen(H.l)}while(H.used.has(q.mode+q.t)&&++k<50);CUR=["heure",H];H.used.add(q.mode+q.t);
   Object.assign(H,{q,tries:0,busy:false,T:q.mode==="set"?(q.t+rnd(2,9)*60+(HLEVELS[H.l].g<60?rnd(1,5)*5:0))%720:q.show});H.n++;
   $("#hzClock").classList.remove("hz-anim");
   $("#hzN").textContent=H.n;$("#hzSc").textContent=H.score;$("#hzCombo").textContent="";
@@ -1076,7 +1085,7 @@ const csleep=ms=>new Promise(r=>setTimeout(r,ms));
 function cstart(l){C={l,n:0,score:0,good:0,combo:0,used:new Set()};$("#chLv").textContent="Niveau "+(l+1);show("chemin");cnext()}
 function cnext(){
   if(C.n>=CNB)return cfinish();
-  const L=CLEVELS[C.l];let p,k=0;do{p=cgen(L)}while(C.used.has(p.key)&&++k<30);C.used.add(p.key);
+  const L=CLEVELS[C.l];let p,k=0;if(RES){p=RES;RES=null}else do{p=cgen(L)}while(C.used.has(p.key)&&++k<30);CUR=["chemin",C];C.used.add(p.key);
   Object.assign(C,{p,prog:[],tries:0,busy:false,bad:-1,run:-1,tok:0});C.n++;
   $("#chN").textContent=C.n;$("#chSc").textContent=C.score;$("#chCombo").textContent=C.combo>=2?`🔥 x${C.combo}`:"";
   $("#chRep").hidden=!L.rep;
@@ -1135,7 +1144,7 @@ async function crun(demo){
   if(demo){cprog();cmsg("ok","Voilà le bon chemin. On continue !");await csleep(1600);if(alive())cnext();return}
   const m=p.car.length-C.got.size;
   if(win){
-    C.good++;C.combo++;const pts=(C.tries?5:10)+(C.combo>=3?5:0);C.score+=pts;
+    C.fin=1;C.good++;C.combo++;const pts=(C.tries?5:10)+(C.combo>=3?5:0);C.score+=pts;
     cmsg("ok",`${["Miam ! Bravo !","Super programmeur !","Miam, Pompon se régale !","Exact, quel beau chemin !"][rnd(0,3)]} +${pts}`);
     $("#chSc").textContent=C.score;$("#chCombo").textContent=C.combo>=2?`🔥 x${C.combo}`:"";
     cprog();sOk();sparkle();setTimeout(()=>{if(alive())cnext()},1500);return}
@@ -1177,6 +1186,51 @@ function sparkle(){
     const a=Math.random()*6.28,r=80+Math.random()*160;
     d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+60}px) rotate(${rnd(90,540)}deg)`,opacity:0}],{duration:900+rnd(0,300),easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>d.remove()}
 }
+
+/* ---------- Partie en cours : on la garde quand on quitte, on la reprend au retour ---------- */
+let CUR=null,RES=null;
+const RUN={
+ calcul:{v:"play",tot:10,u:"Calcul",get:()=>G,set:s=>{G=s},next:()=>next(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#hLv").textContent="Niveau "+(s.l+1)}},
+ pose:{v:"pose",tot:6,u:"Opération",cnt:"i",get:()=>P,set:s=>{P=s},next:()=>pnext(),done:s=>s.s>=s.q.steps.length,keep:["errs"],hdr:s=>{$("#pLv").textContent="Niveau "+(s.l+1)},sc:s=>`${s.perfect} sans faute`},
+ mots:{v:"mots",tot:10,u:"Mot",get:()=>W,set:s=>{W=s},next:()=>mnext(),done:s=>s.state==="ok"||s.state==="sol",keep:["tries"],hdr:s=>{$("#mUnit").textContent=s.gid==="accords"?"Question":"Mot";$("#mLv").textContent="Niveau "+(s.l+1)}},
+ heure:{v:"heure",tot:10,u:"Question",get:()=>H,set:s=>{H=s},next:()=>hnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#hzLv").textContent="Niveau "+(s.l+1)}},
+ chemin:{v:"chemin",tot:CNB,u:"Chemin",qk:"p",get:()=>C,set:s=>{C=s},next:()=>cnext(),done:s=>!!s.fin||s.tries>=2,keep:["tries"],hdr:s=>{$("#chLv").textContent="Niveau "+(s.l+1)}}
+};
+RUN.accords={...RUN.mots,u:"Question"};
+const encS=o=>JSON.stringify(o,(k,v)=>v instanceof Set?{__s:[...v]}:v instanceof Map?{__m:[...v]}:typeof v==="function"?undefined:v);
+const decS=t=>JSON.parse(t,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?(v.__s?new Set(v.__s):v.__m?new Map(v.__m):v):v);
+function snap(){
+  if(!CUR)return;const [gid,s]=CUR,R=RUN[gid];if(!R||!s)return;
+  const c={...s};delete c.L;
+  save.encours=save.encours||{};save.encours[gid]={d:encS(c),done:R.done(s),at:Date.now()};persist();
+}
+function resume(gid){
+  const e=save.encours&&save.encours[gid],R=RUN[gid];if(!e||!R)return;
+  let s;try{s=decS(e.d)}catch(err){delete save.encours[gid];persist();return DEF[gid].start(0)}
+  if(gid==="mots"||gid==="accords")s.L=gid==="accords"?ALEVELS:MLEVELS;
+  if(canSay)speechSynthesis.cancel();
+  EP++;R.hdr(s);show(R.v);
+  const keep={};R.keep.forEach(k=>keep[k]=s[k]);
+  if(!e.done){s[R.cnt||"n"]--;RES=s[R.qk||"q"]}
+  R.set(s);R.next();
+  if(!e.done){const t=R.get();if(t)Object.assign(t,keep)}
+}
+function rinfo(gid){
+  const e=save.encours&&save.encours[gid],R=RUN[gid];if(!e||!R)return null;
+  let s;try{s=decS(e.d)}catch(err){return null}
+  const cur=Math.min(R.tot,(s[R.cnt||"n"]||0)+(e.done?1:0));
+  return {l:s.l,txt:`${R.u} ${cur} sur ${R.tot} · ${R.sc?R.sc(s):(s.score||0)+" points"}`};
+}
+function rbanner(gid){
+  if(CUR&&document.documentElement.classList.contains("jeu"))snap();
+  const i=rinfo(gid),w=$("#resumeWrap");w.hidden=!i;if(!i)return;
+  const lv=DEF[gid].lv()[i.l];
+  $("#resume").innerHTML=`<span class="txt">⏸ Partie en cours : niveau ${i.l+1}${lv?" · "+lv.t:""}<small>${i.txt}</small></span><button class="btn" id="rsGo">▶ Reprendre</button><button class="btn alt" id="rsDrop">Abandonner</button>`;
+  $("#rsGo").onclick=()=>resume(gid);
+  $("#rsDrop").onclick=()=>{delete save.encours[gid];persist();if(CUR&&CUR[0]===gid)CUR=null;rbanner(gid)};
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&CUR&&document.documentElement.classList.contains("jeu"))snap()});
+addEventListener("pagehide",()=>{if(CUR&&document.documentElement.classList.contains("jeu"))snap()});
 
 route();
 }
