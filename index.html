@@ -198,6 +198,32 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .spark{position:fixed;pointer-events:none;width:12px;height:12px;border-radius:3px;z-index:9}
 @media(max-width:760px){.hero,.game{grid-template-columns:minmax(0,1fr)}.castle{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- Le goûter des lapins (fractions) ---------- */
+.fr-board{color:var(--ink)}
+.fr-part{fill:#ffe2b0;stroke:#8a5a33;stroke-width:3;stroke-linejoin:round;transition:fill .2s}
+.fr-part.on{fill:#f26b1d}
+.fr-pick [data-i]{cursor:pointer;outline:none}
+.fr-pick .fr-part:not(.on):hover{fill:#ffd08a}
+.fr-pick [data-i]:focus-visible{stroke:#4aa8ff;stroke-width:6}
+.fr-pick .fr-it:focus-visible .fr-dot{stroke:#4aa8ff}
+.fr-dot{fill:#fff8ee;stroke:#f6d3a8;stroke-width:3;transition:fill .2s}
+.fr-it.on .fr-dot{fill:#c9efb5;stroke:#3aa655;stroke-width:5}
+.fr-pick .fr-it:not(.on):hover .fr-dot{fill:#ffe7c4}
+.fr-q{font-size:clamp(20px,5.6cqi,30px)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1;text-align:center;font-family:"Baloo 2",sans-serif;font-weight:800;margin:0 .1em}
+.frac b:first-child{border-bottom:.12em solid currentColor;padding:0 .2em .05em}
+.frac b:last-child{padding-top:.05em}
+.msg .frac{font-size:.95em}
+.fr-opts button{font-size:clamp(20px,6cqi,28px);white-space:normal;line-height:1.15;padding:6px}
+.fr-opts button .frac{font-size:1.05em}
+.fr-row{grid-template-columns:minmax(0,1fr) auto auto auto}
+.fr-n{font-family:"Baloo 2";font-size:34px;min-width:44px;text-align:center;color:var(--mag)}
+.fr-cnt{text-align:center;font-weight:800;color:var(--soft)}
+@media (max-height:540px){
+  html.jeu .fr-opts button{min-height:46px;font-size:20px;padding:2px}
+  html.jeu .fr-q{font-size:clamp(17px,4.6cqi,24px)}
+  html.jeu .fr-n{font-size:28px}
+}
 /* ---------- Plein écran pendant les jeux : tout tient dans l'écran, sans défilement ---------- */
 html.jeu body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 html.jeu header.top{flex:none;padding-block:6px}
@@ -402,6 +428,21 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
   </div>
 </section>
 
+<!-- LE GOÛTER DES LAPINS (fractions) -->
+<section class="view" id="v-fractions">
+  <div class="wrap game">
+    <div class="ch-board fr-board" id="frBoard"></div>
+    <div class="panel">
+      <div class="hud"><span id="frLv">Niveau 1</span><span>Question <span id="frN">1</span>/10</span><span>Score <span id="frSc">0</span></span><span id="frCombo"></span></div>
+      <div class="hz-prog" id="frProg" aria-hidden="true"></div>
+      <div class="hz-q fr-q" id="frQ" aria-live="polite"></div>
+      <div id="frZone"></div>
+      <div class="msg" id="frMsg" aria-live="polite"></div>
+      <div class="tools"><button class="pill" id="frHint">💡 Un indice</button><button class="pill" id="frQuit">Quitter</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- FIN -->
 <section class="view" id="v-end">
   <div class="wrap end">
@@ -412,7 +453,7 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
   </div>
 </section>
 
-<p class="wrap note">Six jeux jouables : trois de maths, deux de français et un de logique. La progression est gardée sur cet appareil.</p>
+<p class="wrap note">Huit jeux jouables : quatre de maths, trois de français et un de logique. La progression est gardée sur cet appareil.</p>
 
 <script>
 {
@@ -455,11 +496,12 @@ const LEVELS=[
 LEVELS.forEach(l=>l.gen=()=>pick(l.kinds)());
 
 /* ---------- Sauvegarde ---------- */
-let save={chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0],relecture:[0,0,0,0,0]};
+let save={fractions:[0,0,0,0,0],chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0],relecture:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem("pixa")||"null");if(s&&Array.isArray(s.calcul))Object.assign(save,s);else{const o=JSON.parse(localStorage.getItem("pixa-calcul")||"null");if(o&&Array.isArray(o.stars))save.calcul=o.stars}}catch(e){}
 ["mots","accords"].forEach(k=>{if(!Array.isArray(save[k]))save[k]=[0,0,0,0,0]});
 if(!Array.isArray(save.heure))save.heure=[0,0,0,0,0];
 if(!Array.isArray(save.chemin))save.chemin=[0,0,0,0,0];
+if(!Array.isArray(save.fractions))save.fractions=[0,0,0,0,0];
 const persist=()=>{try{localStorage.setItem("pixa",JSON.stringify(save))}catch(e){}};
 const totStars=()=>Object.values(save).filter(Array.isArray).flat().reduce((a,b)=>a+(+b||0),0);
 
@@ -519,8 +561,8 @@ function castleSVG(lit,id){
 }
 
 /* ---------- Navigation ---------- */
-const views=["home","levels","play","pose","mots","heure","chemin","end"];
-function show(v){if(!["play","pose","mots","heure","chemin"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=totStars()}
+const views=["home","levels","play","pose","mots","heure","chemin","fractions","end"];
+function show(v){if(!["play","pose","mots","heure","chemin","fractions"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin","fractions"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=totStars()}
 function route(){const h=location.hash.slice(1);if(DEF[h]){renderLevels(h);show("levels")}else{renderHome();show("home")}}
 $("#home").onclick=()=>{location.hash="accueil";route()};
 window.addEventListener("hashchange",route);
@@ -533,6 +575,7 @@ const GAMES=[
  {id:"heure",t:"L'horloge du jardin",m:"Maths",d:"Lis l'heure et place les aiguilles pour que Pompon arrive à temps à la récolte.",c:"#ffc83d",ic:'<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#ffc83d" stroke="#fff" stroke-width="4"/><path d="M40 40 V20 M40 40 L54 48" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/></svg>'},
  {id:"accords",t:"La ronde des accords",m:"Français",d:"Singulier ou pluriel ? Aide les lapins de la ronde à bien s'accorder.",c:"#8c6bd1",ic:'<svg viewBox="0 0 80 80"><ellipse cx="32" cy="22" rx="5" ry="14" fill="#8c6bd1"/><ellipse cx="48" cy="22" rx="5" ry="14" fill="#8c6bd1"/><circle cx="40" cy="46" r="18" fill="#8c6bd1"/><circle cx="34" cy="44" r="2.5" fill="#fff"/><circle cx="46" cy="44" r="2.5" fill="#fff"/></svg>'},
  {id:"relecture",t:"La relecture de Pompon",m:"Français",d:"Pompon a écrit des mots, mais un seul est sans faute&nbsp;! Trouve le mot bien écrit.",c:"#e84d8a",ic:'<svg viewBox="0 0 80 80"><rect x="16" y="10" width="44" height="58" rx="6" fill="#fff" stroke="#e84d8a" stroke-width="4"/><path d="M24 26h28M24 38h28M24 50h16" stroke="#e84d8a" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="54" r="11" fill="none" stroke="#3a2414" stroke-width="4"/><path d="M60 62l8 8" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/></svg>'},
+ {id:"fractions",t:"Le goûter des lapins",m:"Maths",d:"Coupe gâteaux et tablettes en parts égales : la moitié, le tiers, le quart… Personne ne doit être jaloux&nbsp;!",c:"#f26b1d",ic:'<svg viewBox="0 0 80 80"><circle cx="40" cy="42" r="30" fill="#c9803f"/><circle cx="40" cy="42" r="26" fill="#ffe2b0" stroke="#8a5a33" stroke-width="2.5"/><path d="M40 42 V16 A26 26 0 0 1 66 42Z" fill="#f26b1d" stroke="#8a5a33" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 42 H66 M40 16 V68" stroke="#8a5a33" stroke-width="2.5"/></svg>'},
  {id:"chemin",t:"Le chemin de Pompon",m:"Logique",d:"Programme le trajet de Pompon avec des flèches pour qu'il atteigne la carotte sans se cogner.",c:"#4aa8ff",ic:'<svg viewBox="0 0 80 80"><rect x="8" y="8" width="64" height="64" rx="12" fill="#9fd68a"/><path d="M20 24 H52 V56" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/><circle cx="20" cy="24" r="7" fill="#d9a574"/><path d="M46 46 h12 l-6 20Z" fill="#f26b1d"/><path d="M52 46 q-6 -8 -3 -12 q3 4 3 12 q0 -8 5 -11 q1 6 -5 11" fill="#3aa655"/></svg>'}
 ];
 $("#rsAsk").onclick=()=>{$("#rsAsk").hidden=true;$("#rsDone").hidden=true;$("#rsBox").hidden=false};
@@ -555,6 +598,7 @@ const DEF={
  mots:{t:"Les mots du terrier",d:"Syllabes, sons et mots à bien écrire. Touche 🔊 pour écouter le mot, puis les étiquettes dans le bon ordre. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>MLEVELS,start:l=>mstart(l)},
  chemin:{t:"Le chemin de Pompon",d:"Initiation au codage : écris une suite de flèches, puis appuie sur ▶ pour que Pompon la suive jusqu'à la carotte. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>CLEVELS,start:l=>cstart(l)},
  relecture:{t:"La relecture de Pompon",d:"Pompon a écrit plusieurs fois le même mot, mais un seul est bien écrit. Touche 🔊 pour écouter, lis bien chaque mot, puis touche le bon. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>RLEVELS,start:l=>mstart(l,"relecture")},
+ fractions:{t:"Le goûter des lapins",d:"Les fractions : partager en parts égales, colorier la moitié, un tiers, un quart, puis écrire 1/2, 1/3, 1/4… Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>FLEVELS,start:l=>fstart(l)},
  accords:{t:"La ronde des accords",d:"Singulier ou pluriel, masculin ou féminin, accord du verbe avec le sujet. Touche la bonne étiquette. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>ALEVELS,start:l=>mstart(l,"accords")}
 };
 function renderLevels(gid){
@@ -1218,6 +1262,171 @@ document.addEventListener("keydown",e=>{
   else if(CLEVELS[C.l].rep&&/^[234]$/.test(e.key))crep(+e.key);
 });
 
+/* ---------- Le goûter des lapins (fractions) ---------- */
+/* hypothèses : programme CE1 (partage en parts égales, un demi / la moitié, un tiers, un quart, écriture 1/n jusqu'à 1/10),
+   niveau 5 = introduction de 2/3, 3/4… et comparaison de fractions unitaires. 10 questions, étoiles 5/7/9.
+   Questions à deux réponses (oui/non, qui en mange le plus) : pas de 2e essai, on explique tout de suite. */
+const FNOM={2:["demi","demis"],3:["tiers","tiers"],4:["quart","quarts"],5:["cinquième","cinquièmes"],6:["sixième","sixièmes"],8:["huitième","huitièmes"],10:["dixième","dixièmes"]};
+const FNB=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"];
+const fword=(k,d)=>k===1?"un "+FNOM[d][0]:FNB[k]+" "+FNOM[d][1];
+const fcap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const ffr=(k,d)=>`<span class="frac" aria-label="${fword(k,d)}"><b>${k}</b><b>${d}</b></span>`;
+const FOBJ={disc:["le gâteau","du gâteau","coupé"],strip:["la tablette","de la tablette","coupée"],grid:["la tablette","de la tablette","coupée"],hstrip:["le cake","du cake","coupé"],diag:["la tartine","de la tartine","coupée"]};
+const FAMIS=["Caramel","Noisette","Praline","Flocon","Réglisse"];
+const fkinds=(n,eq)=>["disc","strip",...(n<=5?["hstrip"]:[]),...(eq&&[4,6,8,10].includes(n)?["grid","grid"]:[]),...([2,4].includes(n)?["diag","diag"]:[])];
+function fspec(k,n,uneq){
+  const s={k,n,rot:k==="disc"?pick([0,0,15,30,45,90]):0};
+  if(uneq&&k!=="diag"){let w;do{w=[...Array(n)].map(()=>Math.round((.45+Math.random()*1.3)*100)/100)}while(Math.max(...w)/Math.min(...w)<1.8);s.w=w}
+  if(k==="diag"){if(uneq)s.off=[pick([-1,1])*rnd(45,70),pick([-1,1])*rnd(35,60)];else s.alt=Math.random()<.5}
+  if(k==="grid"){s.c={4:2,6:3,8:4,10:5}[n];s.r=n/s.c}
+  return s;
+}
+const frp=(x,y,w,h)=>`M${x.toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}Z`;
+function fparts(s,cx=160,cy=140,R=118){
+  const n=s.n,w=s.w||Array(n).fill(1),T=w.reduce((a,b)=>a+b,0);
+  if(s.k==="disc"){
+    if(n===1)return [`M${cx-R} ${cy}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0Z`];
+    let a=-Math.PI/2+s.rot*Math.PI/180;const P=t=>`${(cx+R*Math.cos(t)).toFixed(1)} ${(cy+R*Math.sin(t)).toFixed(1)}`;
+    return w.map(x=>{const b=a+x/T*2*Math.PI,d=`M${cx} ${cy}L${P(a)}A${R} ${R} 0 ${b-a>Math.PI?1:0} 1 ${P(b)}Z`;a=b;return d})}
+  const X=30,Y=50,W=260,H=180;
+  if(s.k==="strip"||s.k==="hstrip"){let o=0;const L=s.k==="strip"?W:H;return w.map(x=>{const l=x/T*L,d=s.k==="strip"?frp(X+o,Y,l,H):frp(X,Y+o,W,l);o+=l;return d})}
+  if(s.k==="grid"){const out=[];for(let j=0;j<s.r;j++)for(let i=0;i<s.c;i++)out.push(frp(X+i*W/s.c,Y+j*H/s.r,W/s.c,H/s.r));return out}
+  const S=220,x0=cx-S/2,y0=cy-S/2,A=[x0,y0],B=[x0+S,y0],C=[x0+S,y0+S],D=[x0,y0+S],pg=(...p)=>"M"+p.map(q=>q.map(v=>v.toFixed(1)).join(" ")).join("L")+"Z";
+  if(n===2)return s.off?[pg(A,[cx,y0+S],D),pg(A,B,C,[cx,y0+S])]:s.alt?[pg(A,B,D),pg(B,C,D)]:[pg(A,B,C),pg(A,C,D)];
+  const M=s.off?[cx+s.off[0],cy+s.off[1]]:[cx,cy];return [pg(A,B,M),pg(B,C,M),pg(C,D,M),pg(D,A,M)];
+}
+function fshape(s,col,click){
+  const P=fparts(s),body=P.map((d,i)=>`<path d="${d}" class="fr-part${col.includes(i)?" on":""}"${click?` data-i="${i}" tabindex="0" role="button" aria-pressed="${col.includes(i)}" aria-label="Part ${i+1}"`:""}/>`).join("");
+  if(s.k==="disc")return `<ellipse cx="160" cy="268" rx="104" ry="9" fill="#000" opacity=".13"/><circle cx="160" cy="140" r="126" fill="#c9803f"/>${body}`;
+  const sq=s.k==="diag",x=sq?50:30,y=sq?30:50,w=sq?220:260,h=sq?220:180,r=sq?20:14;
+  return `<ellipse cx="160" cy="${y+h+10}" rx="${w/2-6}" ry="8" fill="#000" opacity=".13"/><clipPath id="frClip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/></clipPath>
+   <g clip-path="url(#frClip)">${body}</g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="${sq?"#c9803f":"#8a5a33"}" stroke-width="${sq?10:5}" pointer-events="none"/>`;
+}
+function fcarrots(m,sel,click){
+  const cols={4:4,6:3,8:4,9:3,10:5,12:4}[m]||Math.ceil(Math.sqrt(m)),rows=Math.ceil(m/cols),cw=300/cols,ch=Math.min(88,240/rows),y0=18+(240-rows*ch)/2,r=Math.min(cw,ch)/2-4;
+  return [...Array(m)].map((_,i)=>{const cx=10+cw*(i%cols+.5),cy=y0+ch*(Math.floor(i/cols)+.5),on=sel.has(i);
+    return `<g class="fr-it${on?" on":""}"${click?` data-i="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Carotte ${i+1}"`:""}><circle cx="${cx}" cy="${cy}" r="${r}" class="fr-dot"/><g transform="translate(${cx} ${cy-2}) scale(${(r/27).toFixed(2)})">${CCAR}</g></g>`}).join("");
+}
+const fbuns=m=>{const sp=Math.min(52,300/m),x0=160-(m-1)*sp/2;return [...Array(m)].map((_,i)=>`<g transform="translate(${x0+i*sp} 300) scale(1.15)">${CBUN}</g>`).join("")};
+const fsvgfr=(x,y,k,d)=>`<g font-family="Baloo 2" font-weight="800" font-size="26" fill="currentColor" text-anchor="middle"><text x="${x}" y="${y-5}">${k}</text><rect x="${x-14}" y="${y}" width="28" height="3.5"/><text x="${x}" y="${y+26}">${d}</text></g>`;
+const FK={
+ egal(ns){const n=pick(ns),k=pick(fkinds(n,false)),eq=Math.random()<.5,s=fspec(k,n,!eq),o=FOBJ[k];
+   return {mode:"qcm",s,col:[],key:"e"+k+n+eq+s.rot+(s.alt?"a":"")+(s.w||""),txt:`${fcap(o[0])} est ${o[2]} en ${n} parts. Les parts sont-elles égales ?`,opts:[{v:1,t:"Oui, égales"},{v:0,t:"Non, pas égales"}],ans:eq?1:0,
+    h:"Des parts égales ont toutes exactement la même taille.",ok:eq?"Toutes les parts ont la même taille : elles sont égales.":"Certaines parts sont plus grosses que d'autres : elles ne sont pas égales."}},
+ isFrac(d){const k=pick(fkinds(d,false)),eq=Math.random()<.5,s=fspec(k,d,!eq),o=FOBJ[k],nm=d===2?"la moitié":fword(1,d);
+   return {mode:"qcm",s,col:[rnd(0,d-1)],key:"i"+k+d+eq+s.rot+(s.w||""),txt:`La partie orange est-elle ${nm} ${o[1]} ?`,opts:[{v:1,t:"Oui"},{v:0,t:"Non"}],ans:eq?1:0,
+    h:`${fcap(nm)}, c'est une part quand on coupe en ${d} parts égales.`,ok:eq?`Oui : ${d} parts égales, on en prend 1, c'est ${nm}.`:`Non : les ${d} parts ne sont pas égales, alors ce n'est pas ${nm}.`}},
+ cut(ns,wordy){const N=pick(ns),k=pick(["disc","strip"]),s=fspec(k,N,false),o=FOBJ[k],w=wordy&&FNOM[N];
+   return {mode:"cut",s,buns:w?0:N,ans:N,key:"c"+N+k+w,
+    txt:w?`Coupe ${o[0]} en ${N===2?"deux moitiés":FNOM[N][1]}.`:`Partage ${o[0]} en parts égales : une part pour chacun des ${N} lapins.`,
+    h:w?`${N===2?"Deux moitiés":"Des "+FNOM[N][1]}, c'est ${N} parts égales. Le nombre se cache dans le mot !`:"Il faut une part pour chaque lapin : compte les lapins !",
+    ok:w?`En ${N===2?"deux moitiés":FNOM[N][1]}, c'est en ${N} parts égales.`:`${N} lapins, ${N} parts égales.`}},
+ color(ds,kf,nota){const d=pick(ds),k=kf?rnd(2,d-1):1,kd=pick(fkinds(d,true)),s=fspec(kd,d,false),o=FOBJ[kd],nm=k===1&&d===2?"la moitié":fword(k,d);
+   return {mode:"pick",s,need:k,key:"p"+k+d+kd+s.rot+(s.alt?"a":""),txt:nota?`Colorie ${ffr(k,d)} ${o[1]}.`:`Colorie ${nm} ${o[1]}.`,
+    h:nota?`${fcap(o[0])} est ${o[2]} en ${d} parts égales. Le nombre du bas dit en combien de parts on coupe, celui du haut dit combien on en colorie.`:`${fcap(o[0])} est ${o[2]} en ${d} parts égales. ${fcap(nm)}, c'est ${k} part${k>1?"s":""} sur les ${d}.`,
+    ok:`${fcap(nm)}${nota?` (${ffr(k,d)})`:""}, c'est ${k} part${k>1?"s":""} sur ${d}.`}},
+ name(ds,kf,nota){const d=pick(ds),k=kf?rnd(2,d-1):1,kd=pick(fkinds(d,true)),s=fspec(kd,d,false),o=FOBJ[kd],col=shuf([...Array(d).keys()]).slice(0,k);
+   let opts,ans;
+   if(nota){const seen=new Set([k+"/"+d]),c=[];
+     for(const [a,b] of shuf([[d,k],[k,d+1],[k,d-1],[d-k,d],[k+1,d],[k,d+2]]))if(a>=1&&b>=1&&(a<b||(a===d&&b===k))&&b<=12&&!seen.has(a+"/"+b)){seen.add(a+"/"+b);c.push([a,b])}
+     opts=shuf([[k,d],...c.slice(0,3)]).map(([a,b])=>({v:a+"/"+b,t:`<span class="frac"><b>${a}</b><b>${b}</b></span>`}));ans=k+"/"+d}
+   else{opts=["la moitié","un tiers","un quart"].map(t=>({v:t,t}));ans=d===2?"la moitié":fword(1,d)}
+   return {mode:"qcm",s,col,key:"n"+k+d+kd+s.rot+nota,txt:`Quelle partie ${o[1]} est coloriée ?`,opts,ans,
+    h:nota?"En bas : le nombre de parts en tout. En haut : le nombre de parts orange. Compte bien !":"Compte les parts égales : 2 parts → la moitié, 3 parts → un tiers, 4 parts → un quart.",
+    ok:nota?`${d} parts en tout, ${k} orange : ${ffr(k,d)}, ${fword(k,d)}.`:`${d} parts égales, 1 orange : c'est ${ans}.`}},
+ coll(ds){const d=pick(ds),per=d===2?rnd(2,5):d===3?rnd(2,3):pick([2,3]),m=d*per,nm=d===2?"la moitié":fword(1,d);
+   return {mode:"pick",items:m,buns:d,need:per,key:"m"+d+m,txt:`${d} lapins se partagent ${m} carottes. Donne ${nm} des carottes à Pompon : touche-les.`,
+    h:`Fais ${d} tas égaux avec les ${m} carottes : une carotte à chaque lapin, puis on recommence. Pompon reçoit un tas.`,ok:`${fcap(nm)} de ${m} carottes, c'est ${per} carottes.`}},
+ comp(){let a,b;do{a=pick([2,3,4,5,6,8,10]);b=pick([2,3,4,5,6,8,10])}while(a===b);const [A,B]=shuf(FAMIS),lo=Math.min(a,b),hi=Math.max(a,b);
+   return {mode:"qcm",cmp:[a,b],nm:[A,B],key:"x"+lo+hi,txt:`${A} mange ${ffr(1,a)} du gâteau. ${B} mange ${ffr(1,b)} d'un gâteau pareil. Qui en mange le plus ?`,
+    opts:[{v:A,t:A},{v:B,t:B}],ans:a<b?A:B,h:"Plus on coupe le gâteau en beaucoup de parts, plus chaque part est petite.",ok:`${fcap(fword(1,lo))}, c'est plus gros qu'${fword(1,hi)} : ${a<b?A:B} en mange le plus.`}}
+};
+const FLEVELS=[
+ {t:"Des parts égales",d:"Parts égales ou pas ? Partage pour 2 à 6 lapins",kinds:[()=>FK.egal([2,3,4]),()=>FK.egal([2,3,4,5]),()=>FK.cut([2,3,4],0),()=>FK.cut([3,4,5,6],0)]},
+ {t:"La moitié",d:"Colorier et reconnaître la moitié",kinds:[()=>FK.color([2]),()=>FK.color([2]),()=>FK.isFrac(2),()=>FK.isFrac(2),()=>FK.coll([2]),()=>FK.coll([2])]},
+ {t:"Tiers et quarts",d:"Un demi, un tiers, un quart",kinds:[()=>FK.color([3,4]),()=>FK.color([3,4]),()=>FK.name([2,3,4]),()=>FK.name([2,3,4]),()=>FK.isFrac(pick([3,4])),()=>FK.cut([2,3,4],1)]},
+ {t:"Écrire les fractions",d:"1/2, 1/3, 1/4… jusqu'à 1/10",kinds:[()=>FK.name([2,3,4,5,6,8,10],0,1),()=>FK.name([2,3,4,5,6,8,10],0,1),()=>FK.color([2,3,4,5,6,8,10],0,1),()=>FK.color([2,3,4,5,6,8,10],0,1),()=>FK.cut([5,6,8,10],1),()=>FK.coll([3,4])]},
+ {t:"Le grand goûter",d:"Qui a la plus grosse part ? 2/3, 3/4…",kinds:[()=>FK.comp(),()=>FK.comp(),()=>FK.color([3,4,5,6],1,1),()=>FK.name([3,4,5,6],1,1),()=>FK.coll([2,3,4])]}
+];
+let FR=null;
+function fstart(l){FR={l,n:0,score:0,good:0,combo:0,used:new Set()};$("#frLv").textContent="Niveau "+(l+1);show("fractions");fnext()}
+function fnext(){
+  if(FR.n>=10)return ffinish();
+  let q,k=0;if(RES){q=RES;RES=null}else do{q=pick(FLEVELS[FR.l].kinds)()}while(FR.used.has(q.key)&&++k<50);CUR=["fractions",FR];FR.used.add(q.key);
+  Object.assign(FR,{q,tries:0,busy:false,sel:new Set(),cnt:1,hint:0});FR.n++;
+  $("#frN").textContent=FR.n;$("#frSc").textContent=FR.score;$("#frCombo").textContent=FR.combo>=2?`🔥 x${FR.combo}`:"";
+  $("#frQ").innerHTML=q.txt;fmsg("","");fprog();fboard();fzone();
+}
+function fmsg(cls,t){const m=$("#frMsg");m.className="msg"+(cls?" "+cls:"");m.innerHTML=t}
+function fprog(){$("#frProg").innerHTML=[...Array(10)].map((_,i)=>`<i class="${i<FR.good?"on":""}"></i>`).join("")}
+function fboard(){
+  const q=FR.q,pk=q.mode==="pick"&&!FR.busy;let s="",H=276;
+  if(q.cmp){const cut=FR.hint||FR.busy;H=296;
+    q.cmp.forEach((d,j)=>{const cx=j?238:82;
+      s+=`<circle cx="${cx}" cy="112" r="72" fill="#c9803f"/>`+(cut?fparts({k:"disc",n:d,rot:0},cx,112,66).map((p,i)=>`<path d="${p}" class="fr-part${i?"":" on"}"/>`).join(""):`<circle cx="${cx}" cy="112" r="66" class="fr-part"/>`)+
+       `<text x="${cx}" y="220" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="25" fill="currentColor">${q.nm[j]}</text>${fsvgfr(cx,252,1,d)}`})}
+  else if(q.items)s=fcarrots(q.items,FR.sel,pk);
+  else s=fshape(q.mode==="cut"?{...q.s,n:FR.cnt}:q.s,q.mode==="pick"?[...FR.sel]:q.col||[],pk);
+  if(q.buns){s+=fbuns(q.buns);H=330}
+  $("#frBoard").innerHTML=`<svg viewBox="0 4 320 ${H}" class="${pk?"fr-pick":""}" role="img" aria-label="${q.items?q.items+" carottes":q.cmp?"Deux gâteaux":"Le goûter à partager"}">${s}</svg>`;
+}
+function fcount(){const q=FR.q,c=$("#frCnt");if(!c)return;
+  if(q.mode==="cut")c.textContent=FR.cnt;
+  else c.textContent=q.items?`Carottes pour Pompon : ${FR.sel.size}`:FR.sel.size?`Parts coloriées : ${FR.sel.size}`:"Touche les parts pour les colorier.";}
+function fzone(){
+  const q=FR.q,z=$("#frZone");
+  if(q.mode==="qcm"){z.innerHTML=`<div class="hz-opts fr-opts${q.opts.length===2?" two":""}">${q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div>`;z.querySelectorAll("button").forEach(b=>b.onclick=()=>fanswer(b))}
+  else if(q.mode==="cut"){z.innerHTML=`<div class="hz-set"><div class="hz-row fr-row"><span>Nombre de parts<small>touche − ou +</small></span><b class="fr-n" id="frCnt"></b><button data-d="-1" aria-label="Une part de moins">−</button><button data-d="1" aria-label="Une part de plus">+</button></div><button class="hz-go" id="frGo">✓ Valider</button></div>`;
+    z.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>fcut(+b.dataset.d))}
+  else z.innerHTML=`<div class="hz-set"><div class="fr-cnt" id="frCnt"></div><button class="hz-go" id="frGo">✓ Valider</button></div>`;
+  if($("#frGo"))$("#frGo").onclick=()=>fanswer(null);
+  fcount();
+}
+function fcut(d){if(!FR||FR.busy)return;const n=Math.max(1,Math.min(10,FR.cnt+d));if(n===FR.cnt)return;FR.cnt=n;sTap();fboard();fcount()}
+function ftap(t){if(!FR||FR.busy||FR.q.mode!=="pick")return;const i=+t.dataset.i;FR.sel.has(i)?FR.sel.delete(i):FR.sel.add(i);sTap();fboard();fcount();
+  const f=$(`#frBoard [data-i="${i}"]`);if(f&&document.activeElement===document.body)f.focus({preventScroll:true})}
+$("#frBoard").onclick=e=>{const t=e.target.closest("[data-i]");if(t)ftap(t)};
+$("#frBoard").onkeydown=e=>{const t=e.target.closest("[data-i]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();ftap(t);const f=$(`#frBoard [data-i="${t.dataset.i}"]`);if(f)f.focus()}};
+function fsol(){const q=FR.q;
+  if(q.mode==="pick")FR.sel=new Set([...Array(q.need).keys()]);
+  else if(q.mode==="cut")FR.cnt=q.ans;
+  else $("#frZone").querySelectorAll("button").forEach(b=>{if(q.opts[+b.dataset.i].v===q.ans)b.classList.add("ok")});
+  fboard();fcount();
+}
+function fanswer(btn){
+  if(!FR||FR.busy)return;const q=FR.q,m=FR.sel.size;let good,why="";
+  if(q.mode==="qcm")good=q.opts[+btn.dataset.i].v===q.ans;
+  else if(q.mode==="cut"){good=FR.cnt===q.ans;why=`Tu as coupé en ${FR.cnt} part${FR.cnt>1?"s":""}. `}
+  else{if(!m){fmsg("ko",q.items?"Touche les carottes à donner à Pompon.":"Touche les parts pour les colorier.");return}
+    good=m===q.need;why=q.items?`Tu as donné ${m} carotte${m>1?"s":""}. `:`Tu as colorié ${m} part${m>1?"s":""}. `}
+  if(good){
+    FR.good++;FR.combo++;const pts=(FR.tries?5:10)+(FR.combo>=3?5:0);FR.score+=pts;FR.busy=true;
+    if(btn)btn.classList.add("ok");
+    fmsg("ok",`${["Bravo !","Super !","Exact !","Miam !"][rnd(0,3)]} ${q.ok} +${pts}`);
+    $("#frSc").textContent=FR.score;$("#frCombo").textContent=FR.combo>=2?`🔥 x${FR.combo}`:"";
+    fprog();fboard();sOk();sparkle();setTimeout(fnext,q.cmp?2600:1800);
+  }else{
+    FR.combo=0;FR.tries++;sKo();$("#frCombo").textContent="";
+    const z=btn||$("#frBoard");z.classList.remove("shake");void z.offsetWidth;z.classList.add("shake");
+    if(btn){btn.classList.add("ko");btn.disabled=true}
+    const two=q.mode==="qcm"&&q.opts.length===2;
+    if(FR.tries===1&&!two){fmsg("ko",(why||"Presque ! ")+q.h);if(q.cmp){FR.hint=1;fboard()}}
+    else{FR.busy=true;fsol();fmsg("ko",`${two?"Eh non ! ":"Voilà la bonne réponse. "}${q.ok} On continue !`);setTimeout(fnext,two?3400:2800)}
+  }
+}
+$("#frHint").onclick=()=>{if(!FR||FR.busy)return;fmsg("","💡 "+FR.q.h);if(FR.q.cmp){FR.hint=1;fboard()}};
+$("#frQuit").onclick=()=>{FR=null;renderLevels("fractions");show("levels")};
+document.addEventListener("keydown",e=>{
+  if(!$("#v-fractions").classList.contains("on")||!FR||FR.busy||e.target.closest("button,[data-i]"))return;const q=FR.q;
+  if(q.mode==="qcm"){const b=$("#frZone").querySelectorAll("button")[+e.key-1];if(b&&!b.disabled)b.click()}
+  else if(e.key==="Enter"){e.preventDefault();fanswer(null)}
+  else if(q.mode==="cut"){const d={ArrowUp:1,ArrowRight:1,"+":1,ArrowDown:-1,ArrowLeft:-1,"-":-1}[e.key];if(d){e.preventDefault();fcut(d)}}
+});
+function ffinish(){
+  const st=FR.good>=9?3:FR.good>=7?2:FR.good>=5?1:0;
+  endScreen("fractions",FR.l,st,`${FR.good} bonnes réponses sur 10 · ${FR.score} points${st?"":" · Il faut 5 bonnes réponses pour gagner une étoile."}`);
+}
+
 function sparkle(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const cols=["#f26b1d","#3aa655","#ffc83d","#8c6bd1"],cx=innerWidth/2,cy=innerHeight/3;
@@ -1233,6 +1442,7 @@ const RUN={
  pose:{v:"pose",tot:6,u:"Opération",cnt:"i",get:()=>P,set:s=>{P=s},next:()=>pnext(),done:s=>s.s>=s.q.steps.length,keep:["errs"],hdr:s=>{$("#pLv").textContent="Niveau "+(s.l+1)},sc:s=>`${s.perfect} sans faute`},
  mots:{v:"mots",tot:10,u:"Mot",get:()=>W,set:s=>{W=s},next:()=>mnext(),done:s=>s.state==="ok"||s.state==="sol",keep:["tries"],hdr:s=>{$("#mUnit").textContent=s.gid==="accords"?"Question":"Mot";$("#mLv").textContent="Niveau "+(s.l+1)}},
  heure:{v:"heure",tot:10,u:"Question",get:()=>H,set:s=>{H=s},next:()=>hnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#hzLv").textContent="Niveau "+(s.l+1)}},
+ fractions:{v:"fractions",tot:10,u:"Question",get:()=>FR,set:s=>{FR=s},next:()=>fnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#frLv").textContent="Niveau "+(s.l+1)}},
  chemin:{v:"chemin",tot:CNB,u:"Chemin",qk:"p",get:()=>C,set:s=>{C=s},next:()=>cnext(),done:s=>!!s.fin||s.tries>=2,keep:["tries"],hdr:s=>{$("#chLv").textContent="Niveau "+(s.l+1)}}
 };
 RUN.accords={...RUN.mots,u:"Question"};RUN.relecture={...RUN.mots};
