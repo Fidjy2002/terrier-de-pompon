@@ -297,6 +297,24 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
   html.jeu .ch-prog{min-height:52px}
   html.jeu .pill{min-height:40px;padding:4px 12px}
 }
+/* ---------- Qui a mangé la carotte ? ---------- */
+.ca-board svg{max-width:640px}
+.ca-r{cursor:pointer;outline:none}
+.ca-r.x .ca-body{opacity:.38}
+.ca-r:focus-visible rect:first-child{stroke:#4aa8ff;stroke-width:4;rx:14}
+.ca-r:not(.x):hover .ca-body{filter:brightness(1.06)}
+.ca-clues{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ca-clues button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:800;font-size:clamp(17px,4.8cqi,21px);line-height:1.25;min-height:48px}
+.ca-clues b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#8c6bd1;color:#fff;font-family:"Baloo 2";font-size:18px}
+.ca-clues button.on{border-color:var(--mag);background:color-mix(in srgb,var(--gold) 30%,var(--card));animation:pulse2 1s infinite alternate}
+.ca-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ca-tools .pill{justify-content:center;text-align:center;line-height:1.15}
+html.jeu .ca-clues{gap:clamp(4px,1vmin,8px)}
+#v-carotte .panel>*{flex-shrink:0}
+@media (max-height:700px){html.jeu .ca-clues button{min-height:40px;padding:5px 10px;font-size:17px}html.jeu .ca-clues b{width:26px;height:26px;font-size:16px}}
+@media (max-height:540px){html.jeu .ca-clues button{min-height:34px;padding:3px 8px;font-size:15px}html.jeu .ca-clues b{width:22px;height:22px;font-size:14px}html.jeu .ca-tools .pill{font-size:13px}}
+@media (max-height:540px) and (min-width:600px){html.jeu .ca-clues{grid-template-columns:repeat(2,minmax(0,1fr))}html.jeu .ca-clues button{line-height:1.15}}
+@media (max-width:520px),(max-height:540px){html.jeu .ca-tools{gap:6px}html.jeu .ca-tools .pill{font-size:13px;padding:4px 6px}}
 /* ---------- Partie en cours (reprise) ---------- */
 .resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,var(--tq) 16%,var(--card));border:2px solid var(--tq);font-weight:800}
 .resume .txt{flex:1 1 220px}.resume small{display:block;font-weight:700;color:var(--soft)}
@@ -434,6 +452,21 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
   </div>
 </section>
 
+<!-- QUI A MANGÉ LA CAROTTE ? -->
+<section class="view" id="v-carotte">
+  <div class="wrap game">
+    <div class="ch-board ca-board" id="caBoard"></div>
+    <div class="panel">
+      <div class="hud"><span id="caLv">Niveau 1</span><span>Énigme <span id="caN">1</span>/6</span><span>Score <span id="caSc">0</span></span><span id="caCombo"></span></div>
+      <div class="msg ch-msg" id="caMsg" aria-live="polite"></div>
+      <ol class="ca-clues" id="caClues"></ol>
+      <div class="fr-cnt" id="caLeft" aria-live="polite"></div>
+      <button class="ch-go" id="caGo">🥕 C'est lui le coupable !</button>
+      <div class="tools ca-tools"><button class="pill" id="caHint">💡 Un indice</button><button class="pill" id="caSay">🔊 Écouter</button><button class="pill" id="caClr">↺ Tout débarrer</button><button class="pill" id="caQuit">Quitter</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- FIN -->
 <section class="view" id="v-end">
   <div class="wrap end">
@@ -444,7 +477,7 @@ html.jeu .ch-msg{min-height:clamp(40px,8dvh,78px)}
   </div>
 </section>
 
-<p class="wrap note">Huit jeux jouables : quatre de maths, trois de français et un de logique. La progression est gardée sur cet appareil.</p>
+<p class="wrap note">Neuf jeux jouables : quatre de maths, trois de français et deux de logique. La progression est gardée sur cet appareil.</p>
 
 <script>
 {
@@ -487,12 +520,13 @@ const LEVELS=[
 LEVELS.forEach(l=>l.gen=()=>pick(l.kinds)());
 
 /* ---------- Sauvegarde ---------- */
-let save={fractions:[0,0,0,0,0],chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0],relecture:[0,0,0,0,0]};
+let save={carotte:[0,0,0,0,0],fractions:[0,0,0,0,0],chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0],relecture:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem("pixa")||"null");if(s&&Array.isArray(s.calcul))Object.assign(save,s);else{const o=JSON.parse(localStorage.getItem("pixa-calcul")||"null");if(o&&Array.isArray(o.stars))save.calcul=o.stars}}catch(e){}
 ["mots","accords"].forEach(k=>{if(!Array.isArray(save[k]))save[k]=[0,0,0,0,0]});
 if(!Array.isArray(save.heure))save.heure=[0,0,0,0,0];
 if(!Array.isArray(save.chemin))save.chemin=[0,0,0,0,0];
 if(!Array.isArray(save.fractions))save.fractions=[0,0,0,0,0];
+if(!Array.isArray(save.carotte))save.carotte=[0,0,0,0,0];
 const persist=()=>{try{localStorage.setItem("pixa",JSON.stringify(save))}catch(e){}};
 const totStars=()=>Object.values(save).filter(Array.isArray).flat().reduce((a,b)=>a+(+b||0),0);
 
@@ -552,8 +586,8 @@ function castleSVG(lit,id){
 }
 
 /* ---------- Navigation ---------- */
-const views=["home","levels","play","pose","mots","heure","chemin","fractions","end"];
-function show(v){if(!["play","pose","mots","heure","chemin","fractions"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin","fractions"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=totStars()}
+const views=["home","levels","play","pose","mots","heure","chemin","fractions","carotte","end"];
+function show(v){if(!["play","pose","mots","heure","chemin","fractions","carotte"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin","fractions","carotte"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=totStars()}
 function route(){const h=location.hash.slice(1);if(DEF[h]){renderLevels(h);show("levels")}else{renderHome();show("home")}}
 $("#home").onclick=()=>{location.hash="accueil";route()};
 window.addEventListener("hashchange",route);
@@ -567,7 +601,8 @@ const GAMES=[
  {id:"accords",t:"La ronde des accords",m:"Français",d:"Singulier ou pluriel ? Aide les lapins de la ronde à bien s'accorder.",c:"#8c6bd1",ic:'<svg viewBox="0 0 80 80"><ellipse cx="32" cy="22" rx="5" ry="14" fill="#8c6bd1"/><ellipse cx="48" cy="22" rx="5" ry="14" fill="#8c6bd1"/><circle cx="40" cy="46" r="18" fill="#8c6bd1"/><circle cx="34" cy="44" r="2.5" fill="#fff"/><circle cx="46" cy="44" r="2.5" fill="#fff"/></svg>'},
  {id:"relecture",t:"La relecture de Pompon",m:"Français",d:"Pompon a écrit des mots, mais un seul est sans faute&nbsp;! Trouve le mot bien écrit.",c:"#e84d8a",ic:'<svg viewBox="0 0 80 80"><rect x="16" y="10" width="44" height="58" rx="6" fill="#fff" stroke="#e84d8a" stroke-width="4"/><path d="M24 26h28M24 38h28M24 50h16" stroke="#e84d8a" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="54" r="11" fill="none" stroke="#3a2414" stroke-width="4"/><path d="M60 62l8 8" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/></svg>'},
  {id:"fractions",t:"Le goûter des lapins",m:"Maths",d:"Coupe gâteaux et tablettes en parts égales : la moitié, le tiers, le quart… Personne ne doit être jaloux&nbsp;!",c:"#f26b1d",ic:'<svg viewBox="0 0 80 80"><circle cx="40" cy="42" r="30" fill="#c9803f"/><circle cx="40" cy="42" r="26" fill="#ffe2b0" stroke="#8a5a33" stroke-width="2.5"/><path d="M40 42 V16 A26 26 0 0 1 66 42Z" fill="#f26b1d" stroke="#8a5a33" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 42 H66 M40 16 V68" stroke="#8a5a33" stroke-width="2.5"/></svg>'},
- {id:"chemin",t:"Le chemin de Pompon",m:"Logique",d:"Programme le trajet de Pompon avec des flèches pour qu'il atteigne la carotte sans se cogner.",c:"#4aa8ff",ic:'<svg viewBox="0 0 80 80"><rect x="8" y="8" width="64" height="64" rx="12" fill="#9fd68a"/><path d="M20 24 H52 V56" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/><circle cx="20" cy="24" r="7" fill="#d9a574"/><path d="M46 46 h12 l-6 20Z" fill="#f26b1d"/><path d="M52 46 q-6 -8 -3 -12 q3 4 3 12 q0 -8 5 -11 q1 6 -5 11" fill="#3aa655"/></svg>'}
+ {id:"chemin",t:"Le chemin de Pompon",m:"Logique",d:"Programme le trajet de Pompon avec des flèches pour qu'il atteigne la carotte sans se cogner.",c:"#4aa8ff",ic:'<svg viewBox="0 0 80 80"><rect x="8" y="8" width="64" height="64" rx="12" fill="#9fd68a"/><path d="M20 24 H52 V56" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/><circle cx="20" cy="24" r="7" fill="#d9a574"/><path d="M46 46 h12 l-6 20Z" fill="#f26b1d"/><path d="M52 46 q-6 -8 -3 -12 q3 4 3 12 q0 -8 5 -11 q1 6 -5 11" fill="#3aa655"/></svg>'},
+ {id:"carotte",t:"Qui a mangé la carotte ?",m:"Logique",d:"Une carotte a disparu&nbsp;! Lis les indices et trouve quel lapin l'a croquée.",c:"#8c6bd1",ic:'<svg viewBox="0 0 80 80"><ellipse cx="27" cy="18" rx="4" ry="11" fill="#d9a574"/><ellipse cx="37" cy="18" rx="4" ry="11" fill="#d9a574"/><circle cx="32" cy="36" r="12" fill="#d9a574"/><ellipse cx="32" cy="58" rx="13" ry="12" fill="#d9a574"/><circle cx="28" cy="34" r="1.8" fill="#3a2414"/><circle cx="36" cy="34" r="1.8" fill="#3a2414"/><circle cx="31" cy="42" r="1.4" fill="#f26b1d"/><circle cx="35" cy="44" r="1.2" fill="#f26b1d"/><text x="58" y="50" font-family="Baloo 2" font-size="36" font-weight="800" text-anchor="middle" fill="#8c6bd1">?</text></svg>'}
 ];
 $("#rsAsk").onclick=()=>{$("#rsAsk").hidden=true;$("#rsDone").hidden=true;$("#rsBox").hidden=false};
 $("#rsNo").onclick=()=>{$("#rsBox").hidden=true;$("#rsAsk").hidden=false};
@@ -587,6 +622,7 @@ const DEF={
  calcul:{t:"Le potager des calculs",d:"Calcul mental : additions et soustractions jusqu'à 100. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>LEVELS,start:l=>start(l)},
  pose:{t:"L'atelier des opérations posées",d:"Additions et soustractions en colonnes. Tape chaque chiffre dans la case qui brille, de droite à gauche. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>PLEVELS,start:l=>pstart(l)},
  mots:{t:"Les mots du terrier",d:"Syllabes, sons et mots à bien écrire. Touche 🔊 pour écouter le mot, puis les étiquettes dans le bon ordre. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>MLEVELS,start:l=>mstart(l)},
+ carotte:{t:"Qui a mangé la carotte ?",d:"Une enquête de logique : lis les indices, barre les lapins innocents, puis désigne le coupable. Touche un indice ou 🔊 pour l'écouter. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>QLEVELS,start:l=>qstart(l)},
  chemin:{t:"Le chemin de Pompon",d:"Initiation au codage : écris une suite de flèches, puis appuie sur ▶ pour que Pompon la suive jusqu'à la carotte. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>CLEVELS,start:l=>cstart(l)},
  relecture:{t:"La relecture de Pompon",d:"Pompon a écrit plusieurs fois le même mot, mais un seul est bien écrit. Touche 🔊 pour écouter, lis bien chaque mot, puis touche le bon. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>RLEVELS,start:l=>mstart(l,"relecture")},
  fractions:{t:"Le goûter des lapins",d:"Les fractions : partager en parts égales, colorier la moitié, un tiers, un quart, puis écrire 1/2, 1/3, 1/4… Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>FLEVELS,start:l=>fstart(l)},
@@ -1418,6 +1454,186 @@ function ffinish(){
   endScreen("fractions",FR.l,st,`${FR.good} bonnes réponses sur 10 · ${FR.score} points${st?"":" · Il faut 5 bonnes réponses pour gagner une étoile."}`);
 }
 
+/* ---------- Qui a mangé la carotte ? (logique : déduction) ---------- */
+/* hypothèses : une file de 3 à 5 lapins, des indices courts en « Il… » ; l'enfant barre les innocents
+   puis désigne le dernier suspect. Chaque indice sert (aucun indice inutile). 6 énigmes, étoiles 3/5/6. */
+const QNB=6,QNAMES=["Filou","Lulu","Titou","Pistache","Biscuit","Praline","Bambou","Mirabelle"];
+const QFUR={blanc:["#f7f3ea","#fffdf8","#d8cdb8"],gris:["#a9abb6","#cfd1d9","#7f8190"],marron:["#b77b4b","#d9a574","#8a5a33"]};
+const QA={hat:["Il porte un chapeau.","Il ne porte pas de chapeau.","un chapeau","de chapeau","chapeau"],
+ bow:["Il a un nœud sur la tête.","Il n'a pas de nœud.","un nœud","de nœud","nœud"],
+ gl:["Il a des lunettes.","Il n'a pas de lunettes.","des lunettes","de lunettes","lunettes"],
+ sc:["Il porte une écharpe.","Il ne porte pas d'écharpe.","une écharpe","d'écharpe","écharpe"],
+ ear:["Il a une oreille pliée.","Il n'a pas d'oreille pliée.","une oreille pliée","d'oreille pliée","oreille pliée"]};
+const qhas=(r,a)=>a==="hat"||a==="bow"?r.head===a:!!r[a];
+/* un indice = des données (pour la sauvegarde), texte et vérité calculés */
+function qtrue(c,r,i,R){
+  const nb=j=>Math.abs(i-j)===1;
+  switch(c.k){
+   case"a":return qhas(r,c.a)!==!!c.neg;
+   case"fur":return (r.fur===c.v)!==!!c.neg;
+   case"nb":return nb(c.j)!==!!c.neg;
+   case"end":return (i===0||i===R.length-1)!==!!c.neg;
+   case"lr":return c.s==="g"?i<c.j:i>c.j;
+   case"ni":return !qhas(r,c.a)&&!qhas(r,c.b);
+   case"mais":return qhas(r,c.a)&&!qhas(r,c.b);
+   case"nbA":return !R.some((o,j)=>nb(j)&&qhas(o,c.a));
+  }
+}
+function qtext(c,R){
+  switch(c.k){
+   case"a":return QA[c.a][c.neg?1:0];
+   case"fur":return c.neg?`Il n'est pas ${c.v}.`:`Il est ${c.v}.`;
+   case"nb":return `Il ${c.neg?"n'est pas":"est"} à côté de ${R[c.j].n}.`;
+   case"end":return c.neg?"Il n'est pas au bout de la file.":"Il est au bout de la file.";
+   case"lr":return `Il est à ${c.s==="g"?"gauche":"droite"} de ${R[c.j].n}.`;
+   case"ni":return `Il n'a ni ${QA[c.a][4]} ni ${QA[c.b][4]}.`;
+   case"mais":return `Il a ${QA[c.a][2]} mais pas ${QA[c.b][3]}.`;
+   case"nbA":return `Il n'est pas à côté d'un lapin qui a ${QA[c.a][2]}.`;
+  }
+}
+const QLEVELS=[
+ {t:"Premiers indices",d:"3 lapins, des indices simples",n:3,cl:[1,2],att:["hat","gl","sc"],pos:true},
+ {t:"Ce n'est pas lui !",d:"4 lapins, des indices avec « ne… pas »",n:4,cl:[2,2],att:["hat","bow","gl","sc","ear"],pos:true,neg:true,needNeg:1},
+ {t:"Mène l'enquête",d:"4 lapins, 2 ou 3 indices, couleurs",n:4,cl:[2,3],att:["hat","bow","gl","sc","ear"],pos:true,neg:true,fur:1},
+ {t:"La file des lapins",d:"5 lapins : à côté de, à gauche, au bout…",n:5,cl:[2,3],att:["hat","bow","gl","sc","ear"],pos:true,neg:true,fur:1,place:1,needPlace:1},
+ {t:"Le défi du détective",d:"5 lapins, 3 ou 4 indices, ni… ni…, mais pas…",n:5,cl:[3,4],att:["hat","bow","gl","sc","ear"],neg:true,fur:1,place:1,combo:1,needCombo:1}
+];
+function qrabbits(n,L){
+  const names=[...QNAMES].sort(()=>Math.random()-.5).slice(0,n),furs=Object.keys(QFUR),R=[],seen=new Set();
+  const on=a=>L.att.includes(a);
+  while(R.length<n){
+    const h=Math.random(),r={n:names[R.length],fur:pick(furs),
+      head:on("bow")?(h<.36?"hat":h<.66?"bow":"none"):(h<.5?"hat":"none"),gl:Math.random()<.45,sc:on("sc")&&Math.random()<.45,ear:on("ear")&&Math.random()<.35};
+    const k=[r.fur,r.head,r.gl,r.sc,r.ear].join();if(seen.has(k))continue;seen.add(k);R.push(r)}
+  return R;
+}
+function qpool(R,cul,L){
+  const P=[],at=L.att,cand=[];
+  at.forEach(a=>{if(L.pos)cand.push({k:"a",a});if(L.neg)cand.push({k:"a",a,neg:1})});
+  if(L.fur)Object.keys(QFUR).forEach(v=>{cand.push({k:"fur",v});if(L.neg)cand.push({k:"fur",v,neg:1})});
+  if(L.place){R.forEach((_,j)=>{if(j===cul)return;cand.push({k:"nb",j},{k:"lr",s:"g",j},{k:"lr",s:"d",j});if(L.combo)cand.push({k:"nb",j,neg:1})});cand.push({k:"end"},{k:"end",neg:1})}
+  if(L.combo){const A=["hat","bow","gl","sc"];
+    A.forEach(a=>A.forEach(b=>{if(a<b&&!(a==="hat"&&b==="bow"))cand.push({k:"ni",a,b});if(a!==b&&!(a==="hat"&&b==="bow")&&!(a==="bow"&&b==="hat"))cand.push({k:"mais",a,b})}));
+    A.forEach(a=>cand.push({k:"nbA",a}))}
+  cand.forEach(c=>{if(!qtrue(c,R[cul],cul,R))return;const out=R.filter((r,i)=>!qtrue(c,r,i,R)).length;if(out>0)P.push(c)});
+  return P;
+}
+const qsat=(cs,R)=>R.map((r,i)=>i).filter(i=>cs.every(c=>qtrue(c,R[i],i,R)));
+const qkind=c=>c.k==="a"||c.k==="fur"?(c.neg?"neg":"pos"):c.k==="nb"&&c.neg||c.k==="ni"||c.k==="mais"||c.k==="nbA"?"combo":"place";
+function qgen(L){
+  const k=rnd(L.cl[0],L.cl[1]);
+  for(let t=0;t<1500;t++){
+    const R=qrabbits(L.n,L),cul=rnd(0,L.n-1),P=qpool(R,cul,L);if(P.length<k)continue;
+    for(let u=0;u<60;u++){
+      const cs=[...P].sort(()=>Math.random()-.5).slice(0,k);if(cs.length<k)break;
+      const s=qsat(cs,R);if(s.length!==1)continue;
+      if(cs.some((c,i)=>qsat(cs.filter((_,j)=>j!==i),R).length<2))continue;
+          const kinds=cs.map(qkind);
+      if(L.needNeg&&!kinds.includes("neg")||L.needPlace&&!kinds.includes("place")||L.needCombo&&!kinds.includes("combo"))continue;
+      /* une seule contrainte de position par énigme avant le défi, pour rester lisible */
+      if(!L.combo&&kinds.filter(x=>x==="place").length>1)continue;
+      cs.sort((a,b)=>(qkind(a)==="place")-(qkind(b)==="place"));
+      return {R,cul,cs,key:R.map(r=>r.n+r.fur+r.head+r.gl+r.sc+r.ear).join()+cul};
+    }
+  }
+}
+function qbun(r,st){/* st : "" | "x" (barré) | "hint" | "win" | "bad" */
+  const [f,lt,dk]=QFUR[r.fur],fold=r.ear;
+  return `<ellipse cx="0" cy="2" rx="24" ry="6" fill="#000" opacity=".13"/>
+  <g stroke="${dk}" stroke-width="1.6">
+  <g transform="rotate(-8 -9 -80)"><ellipse cx="-9" cy="-100" rx="7.5" ry="22" fill="${f}"/><ellipse cx="-9" cy="-98" rx="3.5" ry="15" fill="#ffb3c1" stroke="none"/></g>
+  <g transform="rotate(${fold?78:8} 9 -82)"><ellipse cx="9" cy="-100" rx="7.5" ry="22" fill="${f}"/><ellipse cx="9" cy="-98" rx="3.5" ry="15" fill="#ffb3c1" stroke="none"/></g>
+  <ellipse cx="-12" cy="-3" rx="11" ry="6" fill="${lt}"/><ellipse cx="12" cy="-3" rx="11" ry="6" fill="${lt}"/>
+  <ellipse cx="0" cy="-30" rx="23" ry="27" fill="${f}"/><ellipse cx="0" cy="-26" rx="13" ry="18" fill="${lt}" stroke="none"/>
+  <circle cx="0" cy="-68" r="21" fill="${f}"/></g>
+  <ellipse cx="0" cy="-60" rx="10" ry="7" fill="${lt}"/>
+  <circle cx="-7.5" cy="-71" r="3" fill="#3a2414"/><circle cx="7.5" cy="-71" r="3" fill="#3a2414"/><circle cx="-6.6" cy="-72" r="1" fill="#fff"/><circle cx="8.4" cy="-72" r="1" fill="#fff"/>
+  <path d="M-3 -63 h6 l-3 3.4Z" fill="#ff7f9c"/>
+  ${st==="win"?`<path d="M-4 -56 q4 3 8 0" stroke="#3a2414" stroke-width="1.6" fill="none"/><g fill="#f26b1d"><circle cx="-9" cy="-55" r="1.8"/><circle cx="8" cy="-53" r="1.5"/><circle cx="3" cy="-50" r="1.3"/><circle cx="-14" cy="-38" r="1.6"/><circle cx="10" cy="-30" r="1.8"/></g><g transform="translate(0 -56) rotate(18)"><path d="M-3 -1 h6 l-3 9Z" fill="#f26b1d"/><path d="M0 -1 q-5 -6 -2 -9 q2 3 2 9 q0 -7 4 -8 q1 4 -4 8" fill="#3aa655"/></g>`:`<path d="M0 -59.6 v2 M0 -57.6 q-3 3 -5 1 M0 -57.6 q3 3 5 1" stroke="#3a2414" stroke-width="1.3" fill="none" stroke-linecap="round"/>`}
+  <circle cx="-14" cy="-62" r="3" fill="#ff9fb3" opacity=".7"/><circle cx="14" cy="-62" r="3" fill="#ff9fb3" opacity=".7"/>
+  ${r.gl?`<g fill="none" stroke="#2b4c7e" stroke-width="2.4"><circle cx="-7.5" cy="-71" r="6.2" fill="#dff1ff" fill-opacity=".35"/><circle cx="7.5" cy="-71" r="6.2" fill="#dff1ff" fill-opacity=".35"/><path d="M-1.3 -71.5 h2.6 M-13.7 -72 l-6 -2 M13.7 -72 l6 -2"/></g>`:""}
+  ${r.sc?`<path d="M-17 -50 q17 8 34 0 l1 7 q-18 8 -36 0Z" fill="#e8384f" stroke="#a31d30" stroke-width="1.2"/><path d="M8 -46 l3 18 l7 -2 l-4 -17Z" fill="#e8384f" stroke="#a31d30" stroke-width="1.2"/><path d="M10 -33 l7 -2" stroke="#ffd34d" stroke-width="2"/>`:""}
+  ${r.head==="hat"?`<g stroke="#1f2f66" stroke-width="1.4"><ellipse cx="0" cy="-86" rx="21" ry="5.5" fill="#3b5bcc"/><path d="M-12 -86 v-19 q12 -4 24 0 v19Z" fill="#3b5bcc"/><path d="M-12 -91 q12 3 24 0 v4 q-12 3 -24 0Z" fill="#ffc83d" stroke="none"/></g>`:""}
+  ${r.head==="bow"?`<g transform="translate(10 -86) rotate(-14)" stroke="#b8245f" stroke-width="1.3"><path d="M0 0 L-12 -8 L-12 8Z" fill="#ff5fa2"/><path d="M0 0 L12 -8 L12 8Z" fill="#ff5fa2"/><circle r="3.6" fill="#ff8cc0"/></g>`:""}`;
+}
+let CA=null;
+function qstart(l){CA={l,n:0,score:0,good:0,combo:0,used:new Set()};$("#caLv").textContent="Niveau "+(l+1);show("carotte");qnext()}
+function qnext(){
+  if(CA.n>=QNB)return qfinish();
+  const L=QLEVELS[CA.l];let p,k=0;if(RES){p=RES;RES=null}else do{p=qgen(L)}while(!p||CA.used.has(p.key)&&++k<30);CUR=["carotte",CA];CA.used.add(p.key);
+  Object.assign(CA,{p,x:new Set(),tries:0,busy:false,hc:-1,hr:-1,fin:0,bad:-1});CA.n++;
+  $("#caN").textContent=CA.n;$("#caSc").textContent=CA.score;$("#caCombo").textContent=CA.combo>=2?`🔥 x${CA.combo}`:"";
+  qmsg("",CA.l===0&&CA.n===1?"Lis les indices. Touche les lapins qui ne vont pas pour les barrer.":"Barre les lapins innocents. Le dernier, c'est le coupable !");
+  qdraw();
+}
+function qmsg(cls,t){const m=$("#caMsg");m.className="msg ch-msg"+(cls?" "+cls:"");m.textContent=t}
+function qdraw(){
+  const p=CA.p,n=p.R.length,W=Math.max(n*76,330),x0=(W-n*76)/2,end=CA.fin||CA.tries>=2&&CA.busy;
+  let s=`<svg viewBox="0 0 ${W} 206" role="group" aria-label="La file des ${n} lapins suspects">
+  <rect x="0" y="0" width="${W}" height="206" rx="22" fill="#9fd68a"/><rect x="0" y="160" width="${W}" height="46" fill="#6cbf5a"/>
+  <text x="${W/2}" y="25" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="19" fill="#2f6b2a">🥕 Qui a mangé la carotte ?</text>`;
+  p.R.forEach((r,i)=>{const x=CA.x.has(i),win=end&&i===p.cul,st=win?"win":"";
+    const lbl=`${r.n}, lapin ${r.fur}${r.head==="hat"?", avec un chapeau":r.head==="bow"?", avec un nœud":""}${r.gl?", avec des lunettes":""}${r.sc?", avec une écharpe":""}${r.ear?", une oreille pliée":""}${x?". Barré":""}`;
+    s+=`<g class="ca-r${x?" x":""}${i===CA.hr?" hintf":""}${i===CA.bad?" shake":""}" data-r="${i}" ${end?"":`tabindex="0" role="button"`} aria-label="${lbl}" transform="translate(${x0+38+i*76} 162)">
+    <rect x="-36" y="-136" width="72" height="172" fill="transparent"/>
+    <g class="ca-body">${qbun(r,st)}</g>
+    <rect x="-30" y="12" width="60" height="22" rx="11" fill="${win?"#f26b1d":"#fff8ee"}" stroke="${win?"#c94f0c":"#e6c9a2"}" stroke-width="1.5"/>
+    <text y="28" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${r.n.length>7?12.5:15}" fill="${win?"#fff":"#3a2414"}">${r.n}</text>
+    ${x?`<path d="M-24 -110 L24 -4 M24 -110 L-24 -4" stroke="#e8384f" stroke-width="7" stroke-linecap="round" opacity=".9"/>`:""}
+</g>`});
+  $("#caBoard").innerHTML=s+"</svg>";
+  $("#caClues").innerHTML=p.cs.map((c,i)=>`<li><button data-c="${i}" class="${i===CA.hc?"on":""}" aria-label="Indice ${i+1} : ${qtext(c,p.R)} Touche pour l'écouter."><b>${i+1}</b><span>${qtext(c,p.R)}</span></button></li>`).join("");
+  const left=n-CA.x.size;
+  $("#caLeft").textContent=end?"":left>1?`Il reste ${left} suspects.`:left===1?"Il reste un seul suspect !":"Tu as barré tous les lapins : touche-en un pour l'enlever de la liste des barrés.";
+  $("#caGo").disabled=left!==1||CA.busy;
+}
+function qtap(i){
+  if(!CA||CA.busy)return;CA.x.has(i)?CA.x.delete(i):CA.x.add(i);CA.hr=-1;CA.bad=-1;sTap();qdraw();
+  const f=$(`#caBoard [data-r="${i}"]`);if(f&&document.activeElement===document.body)f.focus({preventScroll:true});
+}
+$("#caBoard").onclick=e=>{const t=e.target.closest("[data-r]");if(t)qtap(+t.dataset.r)};
+$("#caBoard").onkeydown=e=>{const t=e.target.closest("[data-r]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();qtap(+t.dataset.r);const f=$(`#caBoard [data-r="${t.dataset.r}"]`);if(f)f.focus()}};
+$("#caClues").onclick=e=>{const b=e.target.closest("[data-c]");if(b&&CA)speak(qtext(CA.p.cs[+b.dataset.c],CA.p.R))};
+function qwhy(i){const p=CA.p;return p.cs.findIndex(c=>!qtrue(c,p.R[i],i,p.R))}
+function qanswer(){
+  if(!CA||CA.busy)return;const p=CA.p,left=p.R.map((_,i)=>i).filter(i=>!CA.x.has(i));if(left.length!==1)return;
+  const i=left[0],r=p.R[i];
+  if(i===p.cul){
+    CA.fin=1;CA.busy=true;CA.good++;CA.combo++;const pts=(CA.tries?5:10)+(CA.combo>=3?5:0);CA.score+=pts;CA.hc=-1;CA.hr=-1;
+    qmsg("ok",`${["Bravo, détective !","Bien trouvé !","Exact !","Super enquête !"][rnd(0,3)]} C'était ${r.n}, il a encore des miettes de carotte ! +${pts}`);
+    $("#caSc").textContent=CA.score;$("#caCombo").textContent=CA.combo>=2?`🔥 x${CA.combo}`:"";
+    qdraw();sOk();sparkle();setTimeout(()=>{if(CA&&CA.p===p)qnext()},2400);return}
+  CA.combo=0;CA.tries++;sKo();$("#caCombo").textContent="";const w=qwhy(i),t=qtext(p.cs[w],p.R);
+  if(CA.tries===1){CA.x=new Set([i]);CA.bad=i;CA.hc=w;CA.hr=-1;qdraw();
+    qmsg("ko",`Ce n'est pas ${r.n} ! Relis l'indice ${w+1} : « ${t} » Cherche encore parmi les autres lapins.`)}
+  else{CA.busy=true;CA.x=new Set(p.R.map((_,j)=>j).filter(j=>j!==p.cul));CA.hc=-1;CA.bad=-1;qdraw();
+    qmsg("ko",`Ce n'est pas ${r.n} (indice ${w+1}). Le coupable, c'était ${p.R[p.cul].n} ! On continue.`);
+    setTimeout(()=>{if(CA&&CA.p===p)qnext()},3600)}
+}
+function qhint(){
+  if(!CA||CA.busy)return;const p=CA.p;
+  /* d'abord : un lapin barré par erreur (le coupable) */
+  if(CA.x.has(p.cul)){CA.hr=p.cul;CA.hc=-1;qdraw();qmsg("",`💡 Attention : tu as barré ${p.R[p.cul].n}. Vérifie avec chaque indice : peut-être que lui va bien ?`);return}
+  const todo=p.R.map((_,i)=>i).filter(i=>i!==p.cul&&!CA.x.has(i));if(!todo.length)return;
+  const c=Math.min(...todo.map(qwhy)),who=todo.filter(i=>!qtrue(p.cs[c],p.R[i],i,p.R));
+  if(CA.hc!==c){CA.hc=c;CA.hr=-1;qdraw();qmsg("",`💡 Lis bien l'indice ${c+1}. Barre les lapins qui ne vont pas avec lui.`)}
+  else{CA.hr=who[0];qdraw();qmsg("",`💡 Regarde ${p.R[who[0]].n} : va-t-il avec l'indice ${c+1} ?`)}
+}
+function qsay(){if(!CA)return;const p=CA.p;speak("Qui a mangé la carotte ? "+p.cs.map((c,i)=>`Indice ${i+1} : ${qtext(c,p.R)}`).join(" "))}
+function qfinish(){
+  const st=CA.good>=6?3:CA.good>=5?2:CA.good>=3?1:0;
+  endScreen("carotte",CA.l,st,`${CA.good} énigmes résolues sur ${QNB} · ${CA.score} points${st?"":" · Il faut 3 énigmes résolues pour gagner une étoile."}`);
+}
+$("#caGo").onclick=qanswer;
+$("#caHint").onclick=qhint;
+$("#caSay").onclick=qsay;
+$("#caClr").onclick=()=>{if(!CA||CA.busy||!CA.x.size)return;CA.x=new Set();CA.hr=-1;CA.bad=-1;sTap();qdraw()};
+$("#caQuit").onclick=()=>{if(canSay)speechSynthesis.cancel();CA=null;renderLevels("carotte");show("levels")};
+document.addEventListener("keydown",e=>{
+  if(!$("#v-carotte").classList.contains("on")||!CA||CA.busy||e.target.closest("button,[data-r]"))return;
+  if(/^[1-5]$/.test(e.key)&&+e.key<=CA.p.R.length)qtap(+e.key-1);else if(e.key==="Enter"){e.preventDefault();qanswer()}
+});
+
 function sparkle(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const cols=["#f26b1d","#3aa655","#ffc83d","#8c6bd1"],cx=innerWidth/2,cy=innerHeight/3;
@@ -1434,6 +1650,7 @@ const RUN={
  mots:{v:"mots",tot:10,u:"Mot",get:()=>W,set:s=>{W=s},next:()=>mnext(),done:s=>s.state==="ok"||s.state==="sol",keep:["tries"],hdr:s=>{$("#mUnit").textContent=s.gid==="accords"?"Question":"Mot";$("#mLv").textContent="Niveau "+(s.l+1)}},
  heure:{v:"heure",tot:10,u:"Question",get:()=>H,set:s=>{H=s},next:()=>hnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#hzLv").textContent="Niveau "+(s.l+1)}},
  fractions:{v:"fractions",tot:10,u:"Question",get:()=>FR,set:s=>{FR=s},next:()=>fnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#frLv").textContent="Niveau "+(s.l+1)}},
+ carotte:{v:"carotte",tot:QNB,u:"Énigme",qk:"p",get:()=>CA,set:s=>{CA=s},next:()=>qnext(),done:s=>s.busy,keep:["tries","x"],after:()=>qdraw(),hdr:s=>{$("#caLv").textContent="Niveau "+(s.l+1)}},
  chemin:{v:"chemin",tot:CNB,u:"Chemin",qk:"p",get:()=>C,set:s=>{C=s},next:()=>cnext(),done:s=>!!s.fin||s.tries>=2,keep:["tries"],hdr:s=>{$("#chLv").textContent="Niveau "+(s.l+1)}}
 };
 RUN.accords={...RUN.mots,u:"Question"};RUN.relecture={...RUN.mots};
@@ -1453,7 +1670,7 @@ function resume(gid){
   const keep={};R.keep.forEach(k=>keep[k]=s[k]);
   if(!e.done){s[R.cnt||"n"]--;RES=s[R.qk||"q"]}
   R.set(s);R.next();
-  if(!e.done){const t=R.get();if(t)Object.assign(t,keep)}
+  if(!e.done){const t=R.get();if(t){Object.assign(t,keep);if(R.after)R.after()}}
 }
 function rinfo(gid){
   const e=save.encours&&save.encours[gid],R=RUN[gid];if(!e||!R)return null;
