@@ -243,10 +243,23 @@ html.jeu .msg{min-height:clamp(26px,5dvh,52px)}
 html.jeu #pad2{grid-template-columns:repeat(5,minmax(0,1fr))}
 html.jeu #pad2 button{grid-column:auto!important}
 /* écran en hauteur : la scène en haut prend la place qui reste, le jeu en dessous */
-@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
+@media (max-width:760px),(orientation:portrait){
   html.jeu .wrap.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(70px,1fr) auto}
   html.jeu .panel{max-height:100%}
   html.jeu .castle:not(.hz-clock){aspect-ratio:auto!important;align-self:stretch;height:100%}
+}
+/* grand écran en hauteur (PC portrait, écran pivoté) : le potager garde ses proportions, l'ensemble est centré */
+@media (orientation:portrait) and (min-width:761px) and (min-height:1400px){
+  html.jeu .wrap.game{grid-template-rows:minmax(70px,auto) auto;align-content:center}
+  html.jeu .castle:not(.hz-clock){aspect-ratio:5/4!important;height:auto;max-height:100%;align-self:center}
+  html.jeu .panel{width:100%;max-width:820px;justify-self:center}
+}
+/* PC en paysage : scène plus grande, cadre de jeu ajusté à son contenu et centré */
+@media (orientation:landscape) and (min-width:761px) and (min-height:541px){
+  html.jeu .wrap.game{max-width:1600px;padding-inline:max(16px,2.5vw);grid-template-columns:minmax(0,1.4fr) minmax(min(100%,380px),1fr)}
+  html.jeu .panel{align-self:center;max-height:100%}
+  html.jeu .ch-board{align-self:center;max-height:100%}
+  html.jeu .ch-board svg{width:100%;height:auto;max-height:calc(100dvh - 100px)}
 }
 /* téléphone en paysage, petits écrans : tout se resserre */
 @media (max-height:540px){
