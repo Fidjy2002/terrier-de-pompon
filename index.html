@@ -329,6 +329,39 @@ html.jeu .ca-clues{gap:clamp(4px,1vmin,8px)}
 .resume .txt{flex:1 1 220px}.resume small{display:block;font-weight:700;color:var(--soft)}
 .resume .btn{min-height:48px}
 .g .enc{align-self:flex-start;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--tq);color:#fff}
+/* Mon lapin : avatar et boutique */
+.pill.stars{cursor:pointer}
+.lp-card{margin-top:16px;display:flex;align-items:center;gap:14px;width:100%;max-width:30em;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 14px;text-align:left}
+.lp-card .av{width:76px;height:96px;flex:none;border-radius:16px;overflow:hidden}.lp-card .av svg{width:100%;height:100%;display:block}
+.lp-card .txt{flex:1}.lp-card b{font-family:"Baloo 2";font-size:22px;display:block;line-height:1.1}.lp-card small{color:var(--soft);font-weight:700;font-size:15px}
+.lp-card .cta{background:var(--mag);color:#fff;border-radius:12px;padding:8px 14px;font-weight:800}
+.lp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:start;padding-block:4px 30px}
+.lp-left{position:sticky;top:8px;display:flex;flex-direction:column;gap:10px}
+.lp-left h2{font-size:clamp(30px,4.5vw,42px)}
+.lp-av{aspect-ratio:200/264;width:100%;max-width:360px;margin:0 auto;border-radius:28px;overflow:hidden;border:3px solid var(--line)}.lp-av svg{width:100%;height:100%;display:block}
+.lp-nom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:800;color:var(--soft);justify-content:center}
+.lp-nom input{font:800 18px Nunito,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;width:12em}
+.lp-wallet{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-weight:800;font-size:18px}
+.lp-wallet b{font-family:"Baloo 2";font-size:34px;color:var(--mag)}.lp-wallet small{flex-basis:100%;color:var(--soft);font-size:14px}
+.lp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.lp-tabs button{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;min-height:44px;font-weight:800;display:inline-flex;gap:6px;align-items:center}
+.lp-tabs button[aria-selected=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+.lp-tint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-weight:800;color:var(--soft)}
+.lp-tint button{width:36px;height:36px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.lp-tint button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.lp-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.lp-it{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.lp-it .pic{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:light-dark(#fff7ec,#1b2e22)}.lp-it .pic svg{width:100%;height:100%;display:block}
+.lp-it b{font-size:14px;line-height:1.15}
+.lp-it.on{border-color:var(--tq);box-shadow:0 0 0 2px var(--tq)}.lp-it.try{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.lp-it.lock .pic{filter:saturate(.75)}
+.lp-tag{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--line);color:var(--soft)}
+.lp-tag.on{background:var(--tq);color:#fff}.lp-tag.pr{background:var(--gold);color:#3a2414}.lp-tag.pr.no{background:var(--line);color:var(--soft)}
+.lp-bar.act{position:sticky;bottom:8px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.lp-bar{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;font-weight:700;min-height:64px}
+.lp-bar span{flex:1 1 220px}
+.end .gain{font-weight:800;color:var(--mag);font-size:18px;margin:0}
+@media(max-width:760px){.lp{grid-template-columns:minmax(0,1fr)}.lp-left{position:static}.lp-av{max-width:230px}}
 </style>
 </head>
 <body>
@@ -338,7 +371,7 @@ html.jeu .ca-clues{gap:clamp(4px,1vmin,8px)}
     Le terrier de Pompon
   </button>
   <div style="display:flex;gap:8px">
-    <span class="pill" title="Étoiles gagnées">★ <span id="totStars">0</span></span>
+    <button class="pill stars" id="totStarsBtn" title="Étoiles à dépenser : touche pour habiller ton lapin">★ <span id="totStars">0</span></button>
     <button class="pill" id="snd" aria-label="Son">🔊</button>
   </div>
 </header>
@@ -349,13 +382,14 @@ html.jeu .ca-clues{gap:clamp(4px,1vmin,8px)}
     <div>
       <h1>Bienvenue dans le terrier de Pompon</h1>
       <p>Pompon le lapin fait pousser ses carottes grâce aux calculs, aux mots et à la logique. Choisis un jeu pour l'aider à remplir son potager !</p>
+      <div id="lpHome"></div>
     </div>
     <div class="scene" id="heroScene"></div>
   </div>
   <div class="wrap games" id="games"></div>
   <div class="wrap reset" id="reset">
     <button class="pill" id="rsAsk">↺ Recommencer à zéro</button>
-    <span id="rsBox" hidden>Effacer toutes les étoiles de tous les jeux ? <button class="btn" id="rsYes">Oui, tout effacer</button> <button class="btn alt" id="rsNo">Non</button></span>
+    <span id="rsBox" hidden>Effacer toutes les étoiles de tous les jeux, et aussi les habits et objets achetés pour ton lapin ? <button class="btn" id="rsYes">Oui, tout effacer</button> <button class="btn alt" id="rsNo">Non</button></span>
     <span id="rsDone" hidden aria-live="polite">C'est fait : le potager repart de zéro.</span>
   </div>
 </section>
@@ -477,16 +511,35 @@ html.jeu .ca-clues{gap:clamp(4px,1vmin,8px)}
 </section>
 
 <!-- FIN -->
+<!-- MON LAPIN -->
+<section class="view" id="v-lapin">
+  <div class="wrap lp">
+    <div class="lp-left">
+      <h2>Mon lapin</h2>
+      <div class="lp-av" id="lpAv"></div>
+      <label class="lp-nom">Son nom : <input id="lpNom" maxlength="14" placeholder="Choisis un nom" autocomplete="off"></label>
+    </div>
+    <div>
+      <div class="lp-wallet"><b>★ <span id="lpSolde">0</span></b> à dépenser <small id="lpGagne"></small></div>
+      <div class="lp-tabs" role="tablist" aria-label="Rayons de la boutique" id="lpTabs"></div>
+      <div class="lp-tint" id="lpTint"></div>
+      <div class="lp-items" id="lpItems"></div>
+      <div class="lp-bar" id="lpBar" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="v-end">
   <div class="wrap end">
     <div class="stars" id="eStars"></div>
     <h2 id="eTitle"></h2>
     <p id="eTxt" style="color:var(--soft);font-size:18px"></p>
+    <p class="gain" id="eGain" hidden></p>
     <div class="row"><button class="btn" id="eNext">Niveau suivant</button><button class="btn alt" id="eAgain">Rejouer</button><button class="btn alt" id="eLv">Tous les niveaux</button></div>
   </div>
 </section>
 
-<p class="wrap note">Neuf jeux jouables : quatre de maths, trois de français et deux de logique. La progression est gardée sur cet appareil.</p>
+<p class="wrap note">Neuf jeux jouables : quatre de maths, trois de français et deux de logique. Les étoiles gagnées servent aussi à habiller ton lapin. La progression est gardée sur cet appareil.</p>
 
 <script>
 {
@@ -595,9 +648,9 @@ function castleSVG(lit,id){
 }
 
 /* ---------- Navigation ---------- */
-const views=["home","levels","play","pose","mots","heure","chemin","fractions","carotte","end"];
-function show(v){if(!["play","pose","mots","heure","chemin","fractions","carotte"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin","fractions","carotte"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=totStars()}
-function route(){const h=location.hash.slice(1);if(DEF[h]){renderLevels(h);show("levels")}else{renderHome();show("home")}}
+const views=["home","levels","play","pose","mots","heure","chemin","fractions","carotte","end","lapin"];
+function show(v){if(!["play","pose","mots","heure","chemin","fractions","carotte"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin","fractions","carotte"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=solde()}
+function route(){const h=location.hash.slice(1);if(h==="lapin"){LP.essai=null;renderLapin();show("lapin")}else if(DEF[h]){renderLevels(h);show("levels")}else{renderHome();show("home")}}
 $("#home").onclick=()=>{location.hash="accueil";route()};
 window.addEventListener("hashchange",route);
 
@@ -615,15 +668,206 @@ const GAMES=[
 ];
 $("#rsAsk").onclick=()=>{$("#rsAsk").hidden=true;$("#rsDone").hidden=true;$("#rsBox").hidden=false};
 $("#rsNo").onclick=()=>{$("#rsBox").hidden=true;$("#rsAsk").hidden=false};
-$("#rsYes").onclick=()=>{Object.keys(save).forEach(k=>{if(Array.isArray(save[k]))save[k]=save[k].map(()=>0);else delete save[k]});try{localStorage.removeItem("pixa-calcul")}catch(e){}persist();renderHome();$("#totStars").textContent=totStars();$("#rsBox").hidden=true;$("#rsAsk").hidden=false;$("#rsDone").hidden=false;sTap()};
+$("#rsYes").onclick=()=>{Object.keys(save).forEach(k=>{if(Array.isArray(save[k]))save[k]=save[k].map(()=>0);else delete save[k]});try{localStorage.removeItem("pixa-calcul")}catch(e){}persist();renderHome();$("#totStars").textContent=solde();$("#rsBox").hidden=true;$("#rsAsk").hidden=false;$("#rsDone").hidden=false;sTap()};
 function renderHome(){
   $("#heroScene").innerHTML=castleSVG(Math.min(10,totStars()),"h");
+  $("#lpHome").innerHTML=lapinCarte();$("#lpCard").onclick=()=>{location.hash="lapin";route()};
   $("#games").innerHTML=GAMES.map(g=>{const p=!!DEF[g.id];return `<button class="g ${p?"play":"soon"}" data-g="${g.id}" ${p?"":'aria-disabled="true"'}>
    <div class="ic" style="background:color-mix(in srgb,${g.c} 20%,transparent)">${g.ic}</div>
    <span class="tag ${g.m==="Français"?"fr":g.m==="Logique"?"lo":""}">${g.m} · CE1</span><h3>${g.t}</h3><p>${g.d}</p>
    ${save.encours&&save.encours[g.id]?`<span class="enc">⏸ Partie en cours</span>`:""}<span class="cta">${p?(save.encours&&save.encours[g.id]?"Reprendre":"Jouer"):"Bientôt"}</span></button>`}).join("");
   document.querySelectorAll(".g.play").forEach(b=>b.onclick=()=>{location.hash=b.dataset.g;route()});
 }
+
+/* ---------- Mon lapin : avatar et boutique d'étoiles ---------- */
+/* Solde = étoiles gagnées (meilleures étoiles de chaque niveau) − étoiles dépensées.
+   Les étoiles des niveaux ne bougent jamais : acheter ne fait rien perdre dans les jeux.
+   save.boutique = {depense, achats:{id:1}, porte:{slot:id}, teinte, nom} (objet, pas tableau : totStars l'ignore). */
+const FURS={
+ brun:{n:"Brun",m:"#d9a574",b:"#fff4e4",l:"#b98455"},blanc:{n:"Blanc",m:"#f7f3ee",b:"#ffffff",l:"#cfc6bb"},gris:{n:"Gris",m:"#a9a9b3",b:"#ececf0",l:"#85858f"},
+ roux:{n:"Roux",m:"#e9883f",b:"#fff0dc",l:"#c1661f"},noir:{n:"Noir",m:"#3b3438",b:"#8f8389",l:"#1f1a1d",dk:1},chocolat:{n:"Chocolat",m:"#7a4a2b",b:"#e8cdb0",l:"#5a3219",dk:1},
+ rose:{n:"Rose bonbon",m:"#f6a8c4",b:"#fff0f5",l:"#d9809f"},bleu:{n:"Bleu ciel",m:"#8fc8f0",b:"#eef8ff",l:"#5f9fcc"},violet:{n:"Lilas",m:"#b79be6",b:"#f4eeff",l:"#8c6bd1"},
+ dore:{n:"Doré",m:"#f2c94c",b:"#fff6d6",l:"#c99a12",gl:1}
+};
+const TINTS=[["#e84d4d","rouge"],["#f28c28","orange"],["#f5c518","jaune"],["#3aa655","vert"],["#3d8bfd","bleu"],["#8c6bd1","violet"],["#ff7fb0","rose"],["#2b3a67","bleu marine"]];
+const SLOTS=[
+ {k:"fur",t:"Pelage",ic:"🎨",need:1,vb:"0 -24 200 264"},
+ {k:"hat",t:"Chapeaux",ic:"🎩",vb:"30 -24 140 120",tint:1},
+ {k:"top",t:"Habits",ic:"👕",vb:"20 100 160 140",tint:1},
+ {k:"eyes",t:"Lunettes",ic:"👓",vb:"55 60 90 60",tint:1},
+ {k:"neck",t:"Au cou",ic:"🎀",vb:"55 108 90 75",tint:1},
+ {k:"hand",t:"Objets",ic:"🎈",vb:"108 -24 96 156",tint:1},
+ {k:"bg",t:"Décors",ic:"🏞️",need:1,vb:"0 -24 200 264"}
+];
+const SHOP=[
+ ...Object.entries(FURS).map(([id,f],i)=>({id:"fur-"+id,s:"fur",v:id,n:f.n,p:[0,0,0,2,2,2,3,4,4,8][i]})),
+ {id:"hat-casquette",s:"hat",n:"Casquette",p:2},{id:"hat-noeud",s:"hat",n:"Nœud",p:2},{id:"hat-bonnet",s:"hat",n:"Bonnet à pompon",p:3},{id:"hat-fleurs",s:"hat",n:"Couronne de fleurs",p:4},
+ {id:"hat-hautforme",s:"hat",n:"Chapeau haut-de-forme",p:4},{id:"hat-sorcier",s:"hat",n:"Chapeau de magicien",p:6},{id:"hat-couronne",s:"hat",n:"Couronne royale",p:8},
+ {id:"top-tshirt",s:"top",n:"Tee-shirt",p:2},{id:"top-pull",s:"top",n:"Pull rayé",p:3},{id:"top-salopette",s:"top",n:"Salopette",p:4},{id:"top-robe",s:"top",n:"Robe à pois",p:4},
+ {id:"top-costume",s:"top",n:"Costume chic",p:5},{id:"top-cape",s:"top",n:"Cape de super-héros",p:6},
+ {id:"eyes-rondes",s:"eyes",n:"Lunettes rondes",p:2},{id:"eyes-soleil",s:"eyes",n:"Lunettes de soleil",p:3},{id:"eyes-etoiles",s:"eyes",n:"Lunettes étoiles",p:5},
+ {id:"neck-papillon",s:"neck",n:"Nœud papillon",p:2},{id:"neck-echarpe",s:"neck",n:"Écharpe",p:3},{id:"neck-medaille",s:"neck",n:"Médaille d'or",p:5},
+ {id:"hand-carotte",s:"hand",n:"Carotte",p:0},{id:"hand-ballon",s:"hand",n:"Ballon",p:2},{id:"hand-sucette",s:"hand",n:"Sucette",p:2},{id:"hand-livre",s:"hand",n:"Livre",p:3},{id:"hand-baguette",s:"hand",n:"Baguette magique",p:5},
+ {id:"bg-prairie",s:"bg",n:"Prairie",p:0},{id:"bg-plage",s:"bg",n:"Plage",p:4},{id:"bg-neige",s:"bg",n:"Forêt sous la neige",p:4},{id:"bg-arcenciel",s:"bg",n:"Arc-en-ciel",p:4},{id:"bg-espace",s:"bg",n:"Espace",p:6}
+];
+const ITEM=Object.fromEntries(SHOP.map(o=>[o.id,o]));
+const AVDEF={fur:"fur-brun",hand:"hand-carotte",bg:"bg-prairie"};
+function bout(){
+  let b=save.boutique;
+  if(!b||typeof b!=="object"||Array.isArray(b))b=save.boutique={};
+  if(!(b.depense>=0))b.depense=0;
+  if(!b.achats||typeof b.achats!=="object")b.achats={};
+  if(!b.porte||typeof b.porte!=="object")b.porte={...AVDEF};
+  if(!TINTS.some(t=>t[0]===b.teinte))b.teinte=TINTS[4][0];
+  if(typeof b.nom!=="string")b.nom="";
+  return b;
+}
+const solde=()=>Math.max(0,totStars()-(save.boutique&&save.boutique.depense||0));
+const owned=id=>ITEM[id]&&(ITEM[id].p===0||!!bout().achats[id]);
+
+let AVN=0;
+function avatarSVG(o,vb,lbl){
+  const P={...AVDEF,...o.porte},F=FURS[ITEM[P.fur]?.v]||FURS.brun,T=o.teinte||TINTS[4][0],k=++AVN;
+  const top=P.top,hat=P.hat,eye=P.eyes,neck=P.neck,hand=P.hand,bg=P.bg;
+  const longSleeves=top==="top-pull"||top==="top-costume",sleeve=top==="top-costume"?"#2d2d3a":top==="top-salopette"?"#fff":T;
+  const fl=(x,y,c)=>`<g fill="${c}">${[0,1,2,3,4].map(i=>{const a=i*1.2566;return `<circle cx="${x+Math.cos(a)*4.2}" cy="${y+Math.sin(a)*4.2}" r="3.6"/>`}).join("")}</g><circle cx="${x}" cy="${y}" r="2.6" fill="#ffc83d"/>`;
+  const star=(x,y,r,f,s)=>`<path d="${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return (i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+" "+(y+Math.sin(a)*rr).toFixed(1)}).join("")}Z" fill="${f}" ${s?`stroke="${s}" stroke-width="1.6" stroke-linejoin="round"`:""}/>`;
+  /* décor */
+  const BG={
+   "bg-prairie":`<rect x="0" y="-24" width="200" height="264" fill="#cdeeff"/><circle cx="168" cy="10" r="16" fill="#ffd95a"/><ellipse cx="40" cy="20" rx="22" ry="8" fill="#fff"/><ellipse cx="100" cy="262" rx="170" ry="70" fill="#8fd17a"/>${fl(26,214,"#ff9fb3")}${fl(178,222,"#fff")}${fl(160,200,"#ff9fb3")}`,
+   "bg-plage":`<rect x="0" y="-24" width="200" height="264" fill="#9bd9ff"/><circle cx="36" cy="14" r="18" fill="#ffd95a"/><rect x="0" y="150" width="200" height="40" fill="#3aa0e0"/><path d="M0 160 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M0 190 Q100 172 200 190 V240 H0Z" fill="#f5dca0"/><circle cx="24" cy="222" r="4" fill="#ff9fb3"/><path d="M176 214 l6 -10 l6 10Z" fill="#e8a060"/>`,
+   "bg-neige":`<rect x="0" y="-24" width="200" height="264" fill="#d4e6f7"/>${[[22,40],[60,6],[150,30],[184,70],[30,120],[170,140],[100,-10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join("")}<path d="M22 196 l-16 0 l16 -36 l16 36Z M22 176 l-12 0 l12 -28 l12 28Z" fill="#2f7d4a"/><path d="M180 200 l-18 0 l18 -42 l18 42Z M180 178 l-13 0 l13 -30 l13 30Z" fill="#2f7d4a"/><ellipse cx="100" cy="262" rx="180" ry="70" fill="#fff"/>`,
+   "bg-arcenciel":`<rect x="0" y="-24" width="200" height="264" fill="#ffe4ef"/><g fill="none" stroke-width="10" opacity=".85"><path d="M-10 200 A110 110 0 0 1 210 200" stroke="#ff6b6b"/><path d="M0 200 A100 100 0 0 1 200 200" stroke="#ffc83d"/><path d="M10 200 A90 90 0 0 1 190 200" stroke="#3aa655"/><path d="M20 200 A80 80 0 0 1 180 200" stroke="#4aa8ff"/><path d="M30 200 A70 70 0 0 1 170 200" stroke="#8c6bd1"/></g><g fill="#fff"><ellipse cx="14" cy="200" rx="26" ry="14"/><ellipse cx="186" cy="200" rx="26" ry="14"/></g><ellipse cx="100" cy="262" rx="170" ry="66" fill="#bfe8a8"/>`,
+   "bg-espace":`<rect x="0" y="-24" width="200" height="264" fill="#1b1640"/>${[[14,0],[44,40],[80,-12],[130,10],[186,40],[20,110],[178,120],[60,150],[150,170]].map(([x,y],i)=>star(x,y,i%3?3:5,"#fff7c2")).join("")}<circle cx="164" cy="-2" r="16" fill="#ff9f68"/><ellipse cx="164" cy="-2" rx="27" ry="6" fill="none" stroke="#ffd2a8" stroke-width="3"/><ellipse cx="100" cy="262" rx="170" ry="68" fill="#9c9ab0"/><ellipse cx="40" cy="222" rx="12" ry="4" fill="#7f7d94"/><ellipse cx="164" cy="214" rx="9" ry="3" fill="#7f7d94"/>`
+  };
+  const clip=`cb${k}`;
+  /* habits : couches */
+  let behind="",onBody="",free="";
+  if(top==="top-cape")behind=`<path d="M64 128 Q34 190 42 236 L158 236 Q166 190 136 128Z" fill="${T}"/><path d="M64 128 Q34 190 42 236 L58 236 Q52 190 74 132Z" fill="#000" opacity=".15"/>`;
+  if(top==="top-tshirt")onBody=`<rect x="50" y="118" width="100" height="72" fill="${T}"/><path d="M50 190 h100" stroke="#000" stroke-opacity=".12" stroke-width="3"/>`;
+  if(top==="top-pull")onBody=`<rect x="50" y="118" width="100" height="84" fill="${T}"/>${[140,160,180].map(y=>`<rect x="50" y="${y}" width="100" height="8" fill="#fff" opacity=".85"/>`).join("")}<rect x="50" y="196" width="100" height="8" fill="#000" opacity=".12"/>`;
+  if(top==="top-salopette")onBody=`<rect x="50" y="118" width="100" height="60" fill="#fff"/><rect x="54" y="168" width="92" height="70" fill="${T}"/><rect x="74" y="140" width="52" height="34" rx="4" fill="${T}"/><path d="M80 142 L70 120 M120 142 L130 120" stroke="${T}" stroke-width="7"/><circle cx="80" cy="147" r="3.5" fill="#ffc83d"/><circle cx="120" cy="147" r="3.5" fill="#ffc83d"/><rect x="88" y="152" width="24" height="14" rx="3" fill="#000" opacity=".15"/>`;
+  if(top==="top-robe"){onBody=`<rect x="50" y="118" width="100" height="40" fill="${T}"/>`;free=`<path d="M68 152 L132 152 L160 222 Q100 234 40 222Z" fill="${T}"/><rect x="66" y="148" width="68" height="8" rx="4" fill="#fff" opacity=".9"/>${[[80,174],[110,170],[96,196],[64,206],[130,200],[118,220],[78,222]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" opacity=".9"/>`).join("")}`}
+  if(top==="top-costume")onBody=`<rect x="50" y="118" width="100" height="120" fill="#2d2d3a"/><path d="M86 120 L100 176 L114 120Z" fill="#fff"/><path d="M96 128 h8 l2 4 l-3 22 l-3 4 l-3 -4 l-3 -22Z" fill="${T}"/><circle cx="100" cy="186" r="2.6" fill="#888"/><circle cx="100" cy="200" r="2.6" fill="#888"/>`;
+  if(top==="top-cape")onBody=`<circle cx="100" cy="166" r="16" fill="#ffc83d"/>${star(100,166,11,T)}`;
+  const capeClasp=top==="top-cape"?`<circle cx="76" cy="132" r="5" fill="#ffc83d"/><circle cx="124" cy="132" r="5" fill="#ffc83d"/>`:"";
+  /* bras */
+  const arm=(d,sl)=>`<path d="${d}" stroke="${F.m}" stroke-width="15" stroke-linecap="round" fill="none"/>${sl?`<path d="${sl}" stroke="${sleeve}" stroke-width="17" stroke-linecap="round" fill="none"/>`:""}`;
+  const hasSl=top&&top!=="top-cape";
+  const armL=arm("M63 148 Q50 172 58 196",hasSl?(longSleeves?"M63 148 Q51 170 56 188":"M63 148 Q56 160 54 168"):"");
+  const armR=arm("M137 148 Q156 140 158 120",hasSl?(longSleeves?"M137 148 Q153 141 157 128":"M137 148 Q146 146 150 140"):"");
+  /* objet dans la main droite (main en 158,118) */
+  const HAND={
+   "hand-carotte":`<g transform="rotate(-24 160 110)"><path d="M152 80 h16 l-8 40Z" fill="#f26b1d"/><path d="M155 90 h5 M157 100 h4" stroke="#c94f0c" stroke-width="1.6"/><path d="M160 80 q-9 -13 -5 -18 q5 7 5 18 q0 -13 7 -17 q2 9 -7 17" fill="#3aa655"/></g>`,
+   "hand-ballon":`<path d="M158 116 Q150 80 166 44" stroke="#666" stroke-width="1.4" fill="none"/><ellipse cx="168" cy="20" rx="20" ry="24" fill="${T}"/><path d="M164 44 l4 -6 l4 6Z" fill="${T}"/><ellipse cx="160" cy="10" rx="5" ry="8" fill="#fff" opacity=".45"/>`,
+   "hand-sucette":`<path d="M158 118 V82" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M158 118 V82" stroke="#ddd" stroke-width="1"/><circle cx="158" cy="68" r="16" fill="${T}"/><path d="M158 68 m0 -3 a3 3 0 1 1 -3 3 a6 6 0 1 0 6 -6 a9 9 0 1 1 -9 9 a12 12 0 1 0 12 -12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+   "hand-livre":`<g transform="rotate(-12 160 104)"><rect x="140" y="88" width="38" height="30" rx="3" fill="${T}"/><rect x="143" y="91" width="32" height="24" rx="2" fill="#fff"/><path d="M159 91 v24" stroke="${T}" stroke-width="2"/><path d="M146 98 h10 M146 104 h10 M162 98 h10 M162 104 h10" stroke="#bbb" stroke-width="1.6"/></g>`,
+   "hand-baguette":`<path d="M156 120 L170 66" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/><path d="M167 76 L170 66" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${star(172,58,14,"#ffc83d","#e0a000")}${star(190,40,4,T)}${star(150,46,3.5,T)}${star(186,82,3,T)}`
+  };
+  /* tête et visage */
+  const sclera=F.dk?`<circle cx="85" cy="86" r="7.6" fill="#fff"/><circle cx="115" cy="86" r="7.6" fill="#fff"/>`:"";
+  const EYES={
+   "eyes-rondes":`<g stroke="#3a2414" stroke-width="3" fill="#fff" fill-opacity=".25"><circle cx="85" cy="86" r="11"/><circle cx="115" cy="86" r="11"/></g><path d="M96 86 h8 M74 84 l-12 -4 M126 84 l12 -4" stroke="#3a2414" stroke-width="3" stroke-linecap="round"/>`,
+   "eyes-soleil":`<rect x="71" y="78" width="26" height="18" rx="8" fill="#1d1d26"/><rect x="103" y="78" width="26" height="18" rx="8" fill="#1d1d26"/><path d="M97 84 h6 M71 84 l-9 -4 M129 84 l9 -4" stroke="#1d1d26" stroke-width="3" stroke-linecap="round"/><path d="M76 83 l6 -2 M108 83 l6 -2" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><rect x="71" y="78" width="26" height="18" rx="8" fill="none" stroke="${T}" stroke-width="2.4"/><rect x="103" y="78" width="26" height="18" rx="8" fill="none" stroke="${T}" stroke-width="2.4"/>`,
+   "eyes-etoiles":`${star(85,86,15,T,"#3a2414")}${star(115,86,15,T,"#3a2414")}<path d="M98 86 h4" stroke="#3a2414" stroke-width="3"/><circle cx="85" cy="87" r="4.4" fill="#3a2414"/><circle cx="115" cy="87" r="4.4" fill="#3a2414"/><circle cx="86.4" cy="85.4" r="1.5" fill="#fff"/><circle cx="116.4" cy="85.4" r="1.5" fill="#fff"/>`
+  };
+  const NECK={
+   "neck-papillon":`<path d="M100 136 L84 127 V145Z M100 136 L116 127 V145Z" fill="${T}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/><circle cx="100" cy="136" r="4.6" fill="${T}" stroke="#000" stroke-opacity=".2" stroke-width="1.5"/>`,
+   "neck-echarpe":`<path d="M60 126 Q100 150 140 126 L142 140 Q100 164 58 140Z" fill="${T}"/><path d="M118 142 l6 0 l4 40 l-16 2Z" fill="${T}"/><path d="M70 136 l4 6 M86 142 l3 6 M104 145 l1 6 M122 140 l-1 6 M114 160 h14 M115 172 h14" stroke="#fff" stroke-width="3" opacity=".75"/>`,
+   "neck-medaille":`<path d="M84 128 L98 160 M116 128 L102 160" stroke="${T}" stroke-width="7"/><circle cx="100" cy="166" r="12" fill="#ffc83d" stroke="#e0a000" stroke-width="2.4"/>${star(100,166,7,"#fff7c2")}`
+  };
+  const HAT={
+   "hat-casquette":`<path d="M60 72 Q60 38 100 36 Q140 38 140 72Z" fill="${T}"/><path d="M62 70 Q36 70 26 80 Q54 86 100 74Z" fill="${T}"/><path d="M62 70 Q36 70 26 80 Q54 86 100 74Z" fill="#000" opacity=".2"/><circle cx="100" cy="37" r="4" fill="${T}"/><path d="M100 38 V70" stroke="#000" stroke-opacity=".15" stroke-width="2"/>`,
+   "hat-noeud":`<g transform="rotate(14 124 54)"><path d="M124 54 L104 42 V66Z M124 54 L144 42 V66Z" fill="${T}" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124" cy="54" r="6" fill="${T}" stroke="#000" stroke-opacity=".2" stroke-width="1.5"/></g>`,
+   "hat-bonnet":`<path d="M58 74 Q58 28 100 28 Q142 28 142 74Z" fill="${T}"/><path d="M80 34 V70 M100 30 V70 M120 34 V70" stroke="#000" stroke-opacity=".12" stroke-width="3"/><rect x="54" y="62" width="92" height="16" rx="8" fill="#fff"/><circle cx="100" cy="26" r="11" fill="#fff"/>`,
+   "hat-fleurs":[200,220,240,260,280,300,320,340].map((d,i)=>{const a=d*Math.PI/180;return fl(100+Math.cos(a)*40,90+Math.sin(a)*40,i%2?"#fff":T)}).join(""),
+   "hat-hautforme":`<ellipse cx="100" cy="60" rx="38" ry="8" fill="#222"/><rect x="74" y="10" width="52" height="50" rx="3" fill="#222"/><rect x="74" y="44" width="52" height="10" fill="${T}"/><ellipse cx="100" cy="10" rx="26" ry="5" fill="#3a3a3a"/>`,
+   "hat-sorcier":`<path d="M68 60 L106 -20 L132 60Z" fill="#5b3fa0"/><path d="M106 -20 L132 60 L118 60Z" fill="#000" opacity=".15"/><ellipse cx="100" cy="60" rx="46" ry="9" fill="#4a3290"/><path d="M74 50 Q100 58 128 50 L130 58 Q100 66 72 58Z" fill="${T}"/>${star(98,20,6,"#ffc83d")}${star(112,36,4,"#ffc83d")}${star(90,40,3.5,"#fff7c2")}`,
+   "hat-couronne":`<path d="M68 66 L70 30 L85 48 L100 22 L115 48 L130 30 L132 66Z" fill="#ffc83d" stroke="#e0a000" stroke-width="2.4" stroke-linejoin="round"/><rect x="68" y="56" width="64" height="10" fill="#e0a000"/><circle cx="70" cy="28" r="4" fill="#ffc83d"/><circle cx="100" cy="20" r="4.4" fill="#ffc83d"/><circle cx="130" cy="28" r="4" fill="#ffc83d"/><circle cx="84" cy="61" r="3.6" fill="${T}"/><circle cx="100" cy="61" r="4.2" fill="#e84d4d"/><circle cx="116" cy="61" r="3.6" fill="${T}"/>`
+  };
+  const shine=F.gl?`<path d="M74 70 q8 -14 22 -18" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/><path d="M68 160 q4 -14 14 -22" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".45"/>`:"";
+  return `<svg viewBox="${vb||"0 -24 200 264"}" role="img" aria-label="${lbl||"Ton lapin"}" preserveAspectRatio="xMidYMid meet">
+  <defs><clipPath id="${clip}"><ellipse cx="100" cy="176" rx="45" ry="52"/></clipPath></defs>
+  ${BG[bg]||BG["bg-prairie"]}
+  <ellipse cx="100" cy="232" rx="52" ry="7" fill="#000" opacity=".14"/>
+  ${behind}
+  <g transform="rotate(-12 80 62)"><ellipse cx="80" cy="18" rx="13" ry="40" fill="${F.m}" stroke="${F.l}" stroke-width="2"/><ellipse cx="80" cy="22" rx="6.5" ry="30" fill="#ffb3c1"/></g>
+  <g transform="rotate(12 120 62)"><ellipse cx="120" cy="18" rx="13" ry="40" fill="${F.m}" stroke="${F.l}" stroke-width="2"/><ellipse cx="120" cy="22" rx="6.5" ry="30" fill="#ffb3c1"/></g>
+  <ellipse cx="100" cy="176" rx="45" ry="52" fill="${F.m}" stroke="${F.l}" stroke-width="2"/>
+  <g clip-path="url(#${clip})"><ellipse cx="100" cy="188" rx="27" ry="33" fill="${F.b}"/>${onBody}</g>
+  ${free}
+  <ellipse cx="78" cy="228" rx="18" ry="9" fill="${F.b}" stroke="${F.l}" stroke-width="2"/><ellipse cx="122" cy="228" rx="18" ry="9" fill="${F.b}" stroke="${F.l}" stroke-width="2"/>
+  ${armL}${armR}
+  ${capeClasp}
+  <circle cx="100" cy="90" r="42" fill="${F.m}" stroke="${F.l}" stroke-width="2"/>
+  <ellipse cx="100" cy="106" rx="18" ry="13" fill="${F.b}"/>
+  ${shine}
+  ${sclera}<circle cx="85" cy="86" r="5.5" fill="#3a2414"/><circle cx="115" cy="86" r="5.5" fill="#3a2414"/><circle cx="86.8" cy="84" r="1.9" fill="#fff"/><circle cx="116.8" cy="84" r="1.9" fill="#fff"/>
+  <path d="M95 99 h10 l-5 6Z" fill="#ff7f9c"/><path d="M100 105 v4 M100 109 q-4 4 -7 1 M100 109 q4 4 7 1" stroke="#3a2414" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M84 104 h-18 M84 108 l-17 4 M116 104 h18 M116 108 l17 4" stroke="${F.dk?"#d8cfd4":"#8a6347"}" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="72" cy="100" r="6" fill="#ff9fb3" opacity=".6"/><circle cx="128" cy="100" r="6" fill="#ff9fb3" opacity=".6"/>
+  ${NECK[neck]||""}
+  ${EYES[eye]||""}
+  ${HAT[hat]||""}
+  ${HAND[hand]||""}
+  <circle cx="158" cy="118" r="8" fill="${F.m}" stroke="${F.l}" stroke-width="2"/><circle cx="58" cy="196" r="8" fill="${F.m}" stroke="${F.l}" stroke-width="2"/>
+  </svg>`;
+}
+
+/* --- écran Mon lapin --- */
+let LP={tab:"fur",essai:null};
+const lapinNom=()=>bout().nom.trim()||"ton lapin";
+function porteAvecEssai(){const b=bout(),p={...b.porte};if(LP.essai){const it=ITEM[LP.essai];p[it.s]=it.id}return p}
+function renderLapin(){
+  const b=bout(),s=solde(),slot=SLOTS.find(x=>x.k===LP.tab);
+  $("#lpAv").innerHTML=avatarSVG({porte:porteAvecEssai(),teinte:b.teinte},null,"Ton lapin "+lapinNom());
+  $("#lpNom").value=b.nom;
+  $("#lpSolde").textContent=s;
+  $("#lpGagne").textContent=`Tu as gagné ${totStars()} étoile${totStars()>1?"s":""} dans les jeux. Acheter ne fait rien perdre dans les jeux.`;
+  $("#lpTabs").innerHTML=SLOTS.map(x=>`<button role="tab" aria-selected="${x.k===LP.tab}" data-k="${x.k}"><span aria-hidden="true">${x.ic}</span>${x.t}</button>`).join("");
+  $("#lpTabs").querySelectorAll("button").forEach(n=>n.onclick=()=>{LP.tab=n.dataset.k;LP.essai=null;sTap();renderLapin()});
+  const tw=$("#lpTint");tw.hidden=!slot.tint;
+  tw.innerHTML=`<span>Couleur :</span>`+TINTS.map(([c,n])=>`<button style="background:${c}" aria-label="${n}" aria-pressed="${b.teinte===c}" data-c="${c}"></button>`).join("");
+  tw.querySelectorAll("button").forEach(n=>n.onclick=()=>{b.teinte=n.dataset.c;persist();sTap();renderLapin()});
+  const list=SHOP.filter(o=>o.s===LP.tab),cur=b.porte[LP.tab];
+  const tiles=(slot.need?[]:[{id:"",n:"Rien",p:0}]).concat(list);
+  $("#lpItems").innerHTML=tiles.map(o=>{
+    const own=!o.id||owned(o.id),on=o.id?(cur===o.id):!cur,tri=LP.essai===o.id&&o.id;
+    const p={...b.porte};if(o.id)p[o.s]=o.id;else delete p[LP.tab];
+    const pic=o.id?avatarSVG({porte:p,teinte:b.teinte},slot.vb,o.n):`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/><path d="M11 29 L29 11" stroke="currentColor" stroke-width="3" opacity=".5"/></svg>`;
+    const tag=on?`<span class="lp-tag on">✓ Porté</span>`:own?`<span class="lp-tag">À toi</span>`:`<span class="lp-tag pr ${o.p>s?"no":""}">${o.p} ★</span>`;
+    return `<button class="lp-it ${on?"on":""} ${own?"":"lock"} ${tri?"try":""}" data-id="${o.id}" aria-pressed="${on}"><span class="pic">${pic}</span><b>${o.n}</b>${tag}</button>`}).join("");
+  $("#lpItems").querySelectorAll(".lp-it").forEach(n=>n.onclick=()=>choisir(n.dataset.id));
+  const bar=$("#lpBar");bar.classList.toggle("act",!!LP.essai);
+  if(LP.essai){const it=ITEM[LP.essai];
+    bar.innerHTML=it.p<=s?`<span><b>${it.n}</b> te va très bien&nbsp;! Il coûte ${it.p} ★.</span><button class="btn" id="lpBuy">Acheter pour ${it.p} ★</button><button class="btn alt" id="lpNo">Non merci</button>`
+      :`<span><b>${it.n}</b> coûte ${it.p} ★. Il t'en manque ${it.p-s}&nbsp;: joue pour gagner des étoiles&nbsp;!</span><button class="btn alt" id="lpNo">D'accord</button>`;
+    if($("#lpBuy"))$("#lpBuy").onclick=acheter;$("#lpNo").onclick=()=>{LP.essai=null;sTap();renderLapin()};
+  }else bar.innerHTML=`<span>Touche un objet pour l'essayer sur ${lapinNom()}. Ceux qui ont un prix s'achètent avec tes étoiles.</span>`;
+  $("#totStars").textContent=s;
+}
+function choisir(id){
+  const b=bout();
+  if(!id){delete b.porte[LP.tab];LP.essai=null;persist();sTap();return renderLapin()}
+  const it=ITEM[id];
+  if(owned(id)){LP.essai=null;if(b.porte[it.s]===id&&!SLOTS.find(x=>x.k===it.s).need)delete b.porte[it.s];else b.porte[it.s]=id;persist();sTap()}
+  else{LP.essai=LP.essai===id?null:id;sTap()}
+  renderLapin();
+}
+function acheter(){
+  const b=bout(),it=ITEM[LP.essai];if(!it||owned(it.id)||it.p>solde())return;
+  b.depense+=it.p;b.achats[it.id]=1;b.porte[it.s]=it.id;LP.essai=null;persist();
+  renderLapin();sWin();sparkle();
+  const m=$("#lpBar");m.innerHTML=`<span>🎉 Bravo&nbsp;! ${it.n} est à toi pour toujours.</span>`;
+}
+$("#lpNom").oninput=e=>{bout().nom=e.target.value.slice(0,14);persist();$("#lpAv").firstElementChild?.setAttribute("aria-label","Ton lapin "+lapinNom())};
+$("#totStarsBtn").onclick=()=>{location.hash="lapin";route()};
+function lapinCarte(){
+  const b=bout(),s=solde();
+  return `<button class="lp-card" id="lpCard"><span class="av">${avatarSVG({porte:b.porte,teinte:b.teinte},"10 -24 180 264","Ton lapin "+lapinNom())}</span>
+   <span class="txt"><b>${b.nom.trim()?"Mon lapin "+esc(b.nom.trim()):"Mon lapin"}</b><small>${s?`Tu as ${s} ★ à dépenser à la boutique&nbsp;!`:"Gagne des étoiles dans les jeux pour l'habiller."}</small></span><span class="cta">Habiller</span></button>`;
+}
+const esc=t=>t.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
 /* ---------- Niveaux ---------- */
 const DEF={
@@ -698,7 +942,8 @@ function finish(){
 }
 function endScreen(gid,l,st,txt){
   CUR=null;if(save.encours)delete save.encours[gid];
-  const D=DEF[gid];save[gid][l]=Math.max(save[gid][l],st);persist();
+  const D=DEF[gid],gain=Math.max(0,st-save[gid][l]);save[gid][l]=Math.max(save[gid][l],st);persist();
+  $("#eGain").hidden=!gain;$("#eGain").textContent=gain?`+${gain} étoile${gain>1?"s":""} à dépenser pour habiller ton lapin (tu en as ${solde()}).`:"";
   $("#eStars").textContent="★".repeat(st)+"☆".repeat(3-st);
   $("#eTitle").textContent=st===3?"Le potager déborde de carottes !":st?"Bien joué, petit lapin !":"Pompon a besoin de toi encore une fois";
   $("#eTxt").textContent=txt;
