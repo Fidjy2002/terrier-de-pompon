@@ -337,6 +337,27 @@ html.jeu .ca-clues{gap:clamp(4px,1vmin,8px)}
 @media (max-height:540px){html.jeu .ca-clues button{min-height:34px;padding:3px 8px;font-size:15px}html.jeu .ca-clues b{width:22px;height:22px;font-size:14px}html.jeu .ca-tools .pill{font-size:13px}}
 @media (max-height:540px) and (min-width:600px){html.jeu .ca-clues{grid-template-columns:repeat(2,minmax(0,1fr))}html.jeu .ca-clues button{line-height:1.15}}
 @media (max-width:520px),(max-height:540px){html.jeu .ca-tools{gap:6px}html.jeu .ca-tools .pill{font-size:13px;padding:4px 6px}}
+/* ---------- La fusée de Pompon ---------- */
+.fu-sw{cursor:pointer;outline:none}.fu-sw.fx{cursor:default}
+.fu-sw:focus-visible rect:first-child{stroke:#ffc83d;stroke-width:6}
+.fu-rk.go{animation:fuUp 2.2s cubic-bezier(.55,0,.85,.35) .25s forwards}
+@keyframes fuUp{to{transform:translateY(-330px)}}
+.fu-fl{transform-box:fill-box;transform-origin:50% 0;animation:fuFl .12s infinite alternate}
+@keyframes fuFl{to{transform:scaleY(1.25)}}
+@media (prefers-reduced-motion:reduce){.fu-rk.go{animation:none;transform:translateY(-24px)}.fu-fl{animation:none}}
+.fu-rules b{width:auto!important;min-width:46px;padding:0 8px;border-radius:10px!important;font-size:15px!important;white-space:nowrap}
+.fu-rules button{font-size:clamp(15px,4.2cqi,19px)}
+.fu-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+.fu-two .ch-go{font-size:clamp(17px,5cqi,24px);line-height:1.1;padding:6px 8px}
+.fu-no{background:#7d8597!important;box-shadow:0 4px 0 #555c69!important}
+#fuAct .ch-go{width:100%}
+.fu-pick button{box-shadow:0 3px 0 var(--line)}.fu-pick button:not([disabled]):hover{border-color:var(--mag)}
+.fu-pick button[disabled]{opacity:.4;cursor:default}.fu-pick button.ok{opacity:1;border-color:var(--tq);background:color-mix(in srgb,var(--tq) 18%,var(--card))}
+@media (max-height:540px){html.jeu .fu-rules{grid-template-columns:minmax(0,1fr)!important}}
+.fu-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#v-fusee .panel>*{flex-shrink:0}
+@media (max-height:700px){html.jeu .fu-rules button{min-height:40px;padding:5px 10px;font-size:15px}}
+@media (max-height:540px){html.jeu .fu-rules button{min-height:32px;padding:3px 8px;font-size:13.5px;line-height:1.2}html.jeu .fu-two .ch-go{min-height:42px;font-size:17px}}
 /* ---------- Partie en cours (reprise) ---------- */
 .resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,var(--tq) 16%,var(--card));border:2px solid var(--tq);font-weight:800}
 .resume .txt{flex:1 1 220px}.resume small{display:block;font-weight:700;color:var(--soft)}
@@ -523,6 +544,20 @@ html.jeu .ca-clues{gap:clamp(4px,1vmin,8px)}
   </div>
 </section>
 
+<!-- LA FUSÉE DE POMPON -->
+<section class="view" id="v-fusee">
+  <div class="wrap game">
+    <div class="ch-board fu-board" id="fuBoard"></div>
+    <div class="panel">
+      <div class="hud"><span id="fuLv">Niveau 1</span><span>Lancement <span id="fuN">1</span>/6</span><span>Score <span id="fuSc">0</span></span><span id="fuCombo"></span></div>
+      <div class="msg ch-msg" id="fuMsg" aria-live="polite"></div>
+      <ul class="ca-clues fu-rules" id="fuRules"></ul>
+      <div id="fuAct"></div>
+      <div class="tools ca-tools fu-tools"><button class="pill" id="fuHint">💡 Un indice</button><button class="pill" id="fuSay">🔊 Écouter</button><button class="pill" id="fuQuit">Quitter</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- FIN -->
 <!-- MON LAPIN -->
 <section class="view" id="v-lapin">
@@ -595,13 +630,14 @@ const LEVELS=[
 LEVELS.forEach(l=>l.gen=()=>pick(l.kinds)());
 
 /* ---------- Sauvegarde ---------- */
-let save={carotte:[0,0,0,0,0],fractions:[0,0,0,0,0],chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0],relecture:[0,0,0,0,0]};
+let save={fusee:[0,0,0,0,0],carotte:[0,0,0,0,0],fractions:[0,0,0,0,0],chemin:[0,0,0,0,0],heure:[0,0,0,0,0],calcul:[0,0,0,0,0],pose:[0,0,0,0,0],mots:[0,0,0,0,0],accords:[0,0,0,0,0],relecture:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem("pixa")||"null");if(s&&Array.isArray(s.calcul))Object.assign(save,s);else{const o=JSON.parse(localStorage.getItem("pixa-calcul")||"null");if(o&&Array.isArray(o.stars))save.calcul=o.stars}}catch(e){}
 ["mots","accords"].forEach(k=>{if(!Array.isArray(save[k]))save[k]=[0,0,0,0,0]});
 if(!Array.isArray(save.heure))save.heure=[0,0,0,0,0];
 if(!Array.isArray(save.chemin))save.chemin=[0,0,0,0,0];
 if(!Array.isArray(save.fractions))save.fractions=[0,0,0,0,0];
 if(!Array.isArray(save.carotte))save.carotte=[0,0,0,0,0];
+if(!Array.isArray(save.fusee))save.fusee=[0,0,0,0,0];
 const persist=()=>{try{localStorage.setItem("pixa",JSON.stringify(save))}catch(e){}};
 const totStars=()=>Object.values(save).filter(Array.isArray).flat().reduce((a,b)=>a+(+b||0),0);
 
@@ -661,8 +697,8 @@ function castleSVG(lit,id){
 }
 
 /* ---------- Navigation ---------- */
-const views=["home","levels","play","pose","mots","heure","chemin","fractions","carotte","end","lapin"];
-function show(v){if(!["play","pose","mots","heure","chemin","fractions","carotte"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin","fractions","carotte"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=solde()}
+const views=["home","levels","play","pose","mots","heure","chemin","fractions","carotte","fusee","end","lapin"];
+function show(v){if(!["play","pose","mots","heure","chemin","fractions","carotte","fusee"].includes(v)){EP++;if(CUR)snap()}views.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.documentElement.classList.toggle("jeu",["play","pose","mots","heure","chemin","fractions","carotte","fusee"].includes(v));window.scrollTo(0,0);$("#totStars").textContent=solde()}
 function route(){const h=location.hash.slice(1);if(h==="lapin"){LP.essai=null;renderLapin();show("lapin")}else if(DEF[h]){renderLevels(h);show("levels")}else{renderHome();show("home")}}
 $("#home").onclick=()=>{location.hash="accueil";route()};
 window.addEventListener("hashchange",route);
@@ -677,7 +713,8 @@ const GAMES=[
  {id:"relecture",t:"La relecture de Pompon",m:"Français",d:"Pompon a écrit des mots, mais un seul est sans faute&nbsp;! Trouve le mot bien écrit.",c:"#e84d8a",ic:'<svg viewBox="0 0 80 80"><rect x="16" y="10" width="44" height="58" rx="6" fill="#fff" stroke="#e84d8a" stroke-width="4"/><path d="M24 26h28M24 38h28M24 50h16" stroke="#e84d8a" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="54" r="11" fill="none" stroke="#3a2414" stroke-width="4"/><path d="M60 62l8 8" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/></svg>'},
  {id:"fractions",t:"Le goûter des lapins",m:"Maths",d:"Coupe gâteaux et tablettes en parts égales : la moitié, le tiers, le quart… Personne ne doit être jaloux&nbsp;!",c:"#f26b1d",ic:'<svg viewBox="0 0 80 80"><circle cx="40" cy="42" r="30" fill="#c9803f"/><circle cx="40" cy="42" r="26" fill="#ffe2b0" stroke="#8a5a33" stroke-width="2.5"/><path d="M40 42 V16 A26 26 0 0 1 66 42Z" fill="#f26b1d" stroke="#8a5a33" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 42 H66 M40 16 V68" stroke="#8a5a33" stroke-width="2.5"/></svg>'},
  {id:"chemin",t:"Le chemin de Pompon",m:"Logique",d:"Programme le trajet de Pompon avec des flèches pour qu'il atteigne la carotte sans se cogner.",c:"#4aa8ff",ic:'<svg viewBox="0 0 80 80"><rect x="8" y="8" width="64" height="64" rx="12" fill="#9fd68a"/><path d="M20 24 H52 V56" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/><circle cx="20" cy="24" r="7" fill="#d9a574"/><path d="M46 46 h12 l-6 20Z" fill="#f26b1d"/><path d="M52 46 q-6 -8 -3 -12 q3 4 3 12 q0 -8 5 -11 q1 6 -5 11" fill="#3aa655"/></svg>'},
- {id:"carotte",t:"Qui a mangé la carotte ?",m:"Logique",d:"Une carotte a disparu&nbsp;! Lis les indices et trouve quel lapin l'a croquée.",c:"#8c6bd1",ic:'<svg viewBox="0 0 80 80"><ellipse cx="27" cy="18" rx="4" ry="11" fill="#d9a574"/><ellipse cx="37" cy="18" rx="4" ry="11" fill="#d9a574"/><circle cx="32" cy="36" r="12" fill="#d9a574"/><ellipse cx="32" cy="58" rx="13" ry="12" fill="#d9a574"/><circle cx="28" cy="34" r="1.8" fill="#3a2414"/><circle cx="36" cy="34" r="1.8" fill="#3a2414"/><circle cx="31" cy="42" r="1.4" fill="#f26b1d"/><circle cx="35" cy="44" r="1.2" fill="#f26b1d"/><text x="58" y="50" font-family="Baloo 2" font-size="36" font-weight="800" text-anchor="middle" fill="#8c6bd1">?</text></svg>'}
+ {id:"carotte",t:"Qui a mangé la carotte ?",m:"Logique",d:"Une carotte a disparu&nbsp;! Lis les indices et trouve quel lapin l'a croquée.",c:"#8c6bd1",ic:'<svg viewBox="0 0 80 80"><ellipse cx="27" cy="18" rx="4" ry="11" fill="#d9a574"/><ellipse cx="37" cy="18" rx="4" ry="11" fill="#d9a574"/><circle cx="32" cy="36" r="12" fill="#d9a574"/><ellipse cx="32" cy="58" rx="13" ry="12" fill="#d9a574"/><circle cx="28" cy="34" r="1.8" fill="#3a2414"/><circle cx="36" cy="34" r="1.8" fill="#3a2414"/><circle cx="31" cy="42" r="1.4" fill="#f26b1d"/><circle cx="35" cy="44" r="1.2" fill="#f26b1d"/><text x="58" y="50" font-family="Baloo 2" font-size="36" font-weight="800" text-anchor="middle" fill="#8c6bd1">?</text></svg>'},
+ {id:"fusee",t:"La fusée de Pompon",m:"Logique",d:"Allume les bons interrupteurs pour faire décoller la fusée. ET, OU, PAS… chaque boîtier a sa règle&nbsp;!",c:"#3d7be0",ic:'<svg viewBox="0 0 80 80"><path d="M40 6 Q54 22 54 40 V60 H26 V40 Q26 22 40 6Z" fill="#f4f6fb" stroke="#c7cbd6" stroke-width="2"/><path d="M33 18 Q36 11 40 6 Q44 11 47 18Z" fill="#e8384f"/><circle cx="40" cy="34" r="7" fill="#bfe3ff" stroke="#3d7be0" stroke-width="3"/><path d="M26 46 l-10 16 h10Z M54 46 l10 16 h-10Z" fill="#e8384f"/><path d="M32 62 q8 18 8 16 q0 2 8 -16Z" fill="#ff9f1c"/><rect x="2" y="56" width="20" height="12" rx="6" fill="#ffc83d"/><circle cx="16" cy="62" r="5" fill="#fff"/></svg>'}
 ];
 $("#rsAsk").onclick=()=>{$("#rsAsk").hidden=true;$("#rsDone").hidden=true;$("#rsBox").hidden=false};
 $("#rsNo").onclick=()=>{$("#rsBox").hidden=true;$("#rsAsk").hidden=false};
@@ -892,6 +929,7 @@ const DEF={
  calcul:{t:"Le potager des calculs",d:"Calcul mental : additions et soustractions jusqu'à 100. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>LEVELS,start:l=>start(l)},
  pose:{t:"L'atelier des opérations posées",d:"Additions et soustractions en colonnes. Tape chaque chiffre dans la case qui brille, de droite à gauche. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>PLEVELS,start:l=>pstart(l)},
  mots:{t:"Les mots du terrier",d:"Syllabes, sons et mots à bien écrire. Touche 🔊 pour écouter le mot, puis les étiquettes dans le bon ordre. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>MLEVELS,start:l=>mstart(l)},
+ fusee:{t:"La fusée de Pompon",d:"Initiation à la logique : chaque boîtier a sa règle (ET, OU, PAS, UN SEUL, PAREILS). Allume les bons interrupteurs, devine si la fusée va décoller ou trouve le bon boîtier. Touche une règle pour l'écouter. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>FULEVELS,start:l=>fustart(l)},
  carotte:{t:"Qui a mangé la carotte ?",d:"Une enquête de logique : lis les indices, barre les lapins innocents, puis désigne le coupable. Touche un indice ou 🔊 pour l'écouter. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>QLEVELS,start:l=>qstart(l)},
  chemin:{t:"Le chemin de Pompon",d:"Initiation au codage : écris une suite de flèches, puis appuie sur ▶ pour que Pompon la suive jusqu'à la carotte. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>CLEVELS,start:l=>cstart(l)},
  relecture:{t:"La relecture de Pompon",d:"Pompon a écrit plusieurs fois le même mot, mais un seul est bien écrit. Touche 🔊 pour écouter, lis bien chaque mot, puis touche le bon. Gagne au moins 1 étoile pour débloquer le niveau suivant.",lv:()=>RLEVELS,start:l=>mstart(l,"relecture")},
@@ -1905,6 +1943,204 @@ document.addEventListener("keydown",e=>{
   if(/^[1-5]$/.test(e.key)&&+e.key<=CA.p.R.length)qtap(+e.key-1);else if(e.key==="Enter"){e.preventDefault();qanswer()}
 });
 
+/* ---------- La fusée de Pompon (logique : boîtiers ET, OU, PAS, UN SEUL, PAREILS) ---------- */
+/* hypothèses : aucune notation technique pour l'enfant ; chaque boîtier a un mot et une règle dite avec des mots simples.
+   Un circuit = arbre {g, i:[n° d'interrupteur ou sous-circuit]} ; interrupteurs rouge, bleu, vert.
+   Trois sortes de questions : a = allumer les bons interrupteurs puis Décollage, p = deviner si la fusée décolle,
+   b = choisir le boîtier à brancher (une seule bonne réponse parmi 2 ou 3). 6 lancements par niveau, étoiles 3/5/6.
+   UN SEUL = OU exclusif, PAREILS = « les deux pareils » (non OU exclusif). */
+const FUNB=6;
+const FUG={
+ et:{w:"ET",c:"#f26b1d",f:v=>v.every(Boolean),r:n=>n>2?"il faut les TROIS interrupteurs allumés.":"il faut les DEUX interrupteurs allumés.",rf:"il s'allume seulement si ses deux fils sont allumés."},
+ ou:{w:"OU",c:"#1f9e8f",f:v=>v.some(Boolean),r:n=>`il faut AU MOINS UN interrupteur allumé. Un seul suffit, ${n>2?"plusieurs":"les deux"}, ça marche aussi.`,rf:"il s'allume si au moins un de ses fils est allumé."},
+ pas:{w:"PAS",c:"#5b4bb3",f:v=>!v[0],r:()=>"il fait le CONTRAIRE. Interrupteur allumé : moteur éteint. Interrupteur éteint : moteur allumé.",rf:"il fait le contraire : fil allumé, il s'éteint ; fil éteint, il s'allume."},
+ seul:{w:"UN SEUL",c:"#d94f9c",f:v=>v.filter(Boolean).length===1,r:()=>"il faut UN SEUL interrupteur allumé, pas les deux.",rf:"il s'allume si un seul de ses fils est allumé, pas les deux."},
+ par:{w:"PAREILS",c:"#8a5a33",f:v=>v.every(x=>x===v[0]),r:()=>"il faut les deux interrupteurs PAREILS : allumés tous les deux, ou éteints tous les deux.",rf:"il s'allume si ses deux fils sont pareils : allumés tous les deux, ou éteints tous les deux."}
+};
+const FUSW=[{n:"rouge",c:"#e8384f"},{n:"bleu",c:"#3d7be0"},{n:"vert",c:"#3aa655"}];
+const FUST={
+ et2:{g:"et",i:[0,1]},et3:{g:"et",i:[0,1,2]},ou2:{g:"ou",i:[0,1]},ou3:{g:"ou",i:[0,1,2]},pas:{g:"pas",i:[0]},seul:{g:"seul",i:[0,1]},par:{g:"par",i:[0,1]},
+ pasEt:{g:"et",i:[{g:"pas",i:[0]},1]},pasOu2:{g:"ou",i:[{g:"pas",i:[0]},1]},etOu:{g:"ou",i:[{g:"et",i:[0,1]},2]},ouEt:{g:"et",i:[{g:"ou",i:[0,1]},2]},pasOu:{g:"pas",i:[{g:"ou",i:[0,1]}]}
+};
+/* plan : [sorte, circuits possibles, boîtier présenté pour la première fois] */
+const FULEVELS=[
+ {t:"Le boîtier ET",d:"Il faut les deux interrupteurs allumés, puis les trois",lock:0,plan:[["a","et2","et"],["p","et2"],["a","et2"],["p","et2"],["a","et3"],["p","et3"]]},
+ {t:"Le boîtier OU",d:"Au moins un interrupteur allumé, et des cadenas 🔒",lock:.7,plan:[["a","ou2","ou"],["p","ou2"],["a","ou2"],["p","ou3"],["a","ou3"],["p","et2|ou2"]]},
+ {t:"Le boîtier PAS",d:"Ce boîtier fait toujours le contraire",lock:.5,plan:[["a","pas","pas"],["p","pas"],["a","pas"],["p","pas"],["p","et2|ou2"],["a","et3|ou3"]]},
+ {t:"UN SEUL ou PAREILS ?",d:"Deux boîtiers malins, puis trouve le bon boîtier",lock:.5,plan:[["a","seul","seul"],["p","seul"],["a","par","par"],["p","par"],["b"],["b"]]},
+ {t:"Le grand décollage",d:"Deux boîtiers branchés l'un après l'autre",lock:.5,plan:[["a","pasEt"],["p","etOu|ouEt"],["a","ouEt|etOu"],["p","pasOu|pasOu2"],["b"],["a","pasOu2|pasEt"]]}
+];
+const fuev=(t,s)=>typeof t==="number"?!!s[t]:FUG[t.g].f(t.i.map(x=>fuev(x,s)));
+const funin=t=>typeof t==="number"?t+1:Math.max(...t.i.map(funin));
+const fugates=t=>typeof t==="number"?[]:[...t.i.flatMap(fugates),t.g];
+const fuall=n=>[...Array(1<<n)].map((_,m)=>[...Array(n)].map((_,i)=>m>>i&1));
+/* solution la plus proche de l'état s qui respecte les cadenas (ou null) */
+function fusol(t,s,lock){
+  const ok=fuall(s.length).filter(a=>a.every((v,i)=>lock[i]==null||v===lock[i])&&fuev(t,a));
+  if(!ok.length)return null;const d=a=>a.reduce((n,v,i)=>n+(v!==s[i]),0);return ok.sort((x,y)=>d(x)-d(y))[0];
+}
+function fugen(L,j){
+  const [k,ss,nw]=L.plan[j];
+  if(k==="b"){
+    const s=[rnd(0,1),rnd(0,1)],G4=["et","ou","seul","par"],tr=G4.filter(g=>FUG[g].f(s)),fa=G4.filter(g=>!FUG[g].f(s)),ans=pick(tr);
+    return {k,t:{g:"?",i:[0,1]},n:2,s,lock:[null,null],ans,opts:shuf([ans,...shuf(fa).slice(0,2)]),key:"b"+s.join("")+ans};
+  }
+  const sid=pick(ss.split("|")),t=FUST[sid],n=funin(t);
+  if(k==="p"){const want=Math.random()<.5,c=fuall(n).filter(a=>fuev(t,a)===want),s=pick(c);return {k,t,n,s,lock:s.map(()=>null),nw,key:"p"+sid+s.join("")}}
+  for(let z=0;z<80;z++){
+    const lock=[...Array(n)].map(()=>null);if(n>1&&Math.random()<L.lock)lock[rnd(0,n-1)]=rnd(0,1);
+    const s=lock.map(v=>v==null?rnd(0,1):v);
+    if(fuev(t,s)||!fusol(t,s,lock))continue;
+    return {k,t,n,s,lock,nw,key:"a"+sid+s.join("")+lock.map(v=>v==null?"-":v).join("")};
+  }
+  return null;
+}
+const fuon=v=>v?"allumé":"éteint";
+function fudesc(s){const l=s.map((v,i)=>`le ${FUSW[i].n} est ${fuon(v)}`);return l.length>1?l.slice(0,-1).join(", ")+" et "+l[l.length-1]:l[0]}
+const fucap=t=>t[0].toUpperCase()+t.slice(1);
+/* explication pas à pas : chaque boîtier, ce qu'il reçoit et ce qu'il fait */
+function fuexpl(t,s){
+  const out=[];
+  const go=x=>{if(typeof x==="number")return `le ${FUSW[x].n} ${fuon(s[x])}`;
+    const parts=x.i.map(go),v=fuev(x,s);out.push(`Le boîtier ${FUG[x.g].w} reçoit ${parts.join(" et ")} : il ${v?"s'allume":"reste éteint"}.`);return `le boîtier ${FUG[x.g].w} ${fuon(v)}`};
+  go(t);return out.join(" ");
+}
+function furule(g,simple,n){return `Boîtier ${FUG[g].w} : ${simple?FUG[g].r(n):FUG[g].rf}`}
+let FU=null;
+function fustart(l){FU={l,n:0,score:0,good:0,combo:0,used:new Set()};$("#fuLv").textContent="Niveau "+(l+1);show("fusee");funext()}
+function funext(){
+  if(FU.n>=FUNB)return fufinish();
+  const L=FULEVELS[FU.l];let p,k=0;if(RES){p=RES;RES=null}else do{p=fugen(L,FU.n)}while(!p||FU.used.has(p.key)&&++k<30);CUR=["fusee",FU];FU.used.add(p.key);
+  Object.assign(FU,{p,sw:p.s.slice(),tries:0,busy:false,show:0,go:0,sel:null,bad:[],hl:-1,hr:0,hk:0});FU.n++;
+  $("#fuN").textContent=FU.n;$("#fuSc").textContent=FU.score;$("#fuCombo").textContent=FU.combo>=2?`🔥 x${FU.combo}`:"";
+  fumsg("",fuprompt());fudraw();
+}
+function fuprompt(){
+  const p=FU.p,nw=p.nw?`Nouveau : le boîtier ${FUG[p.nw].w} ! `:"";
+  if(p.k==="a")return nw+"Allume les bons interrupteurs, puis appuie sur Décollage."+(p.lock.some(v=>v!=null)?" Le cadenas 🔒 bloque un interrupteur.":"");
+  if(p.k==="p")return nw+"Les interrupteurs sont déjà réglés. La fusée va-t-elle décoller ?";
+  return "Oh non, le boîtier est tombé ! Touche celui qu'il faut brancher pour que la fusée décolle.";
+}
+function fumsg(cls,t){const m=$("#fuMsg");m.className="msg ch-msg"+(cls?" "+cls:"");m.textContent=t}
+function fudraw(){
+  const p=FU.p,n=p.n,sw=FU.sw,ys=n===1?[130]:n===2?[88,172]:[58,130,202],D=(function dep(x){return typeof x==="number"?0:1+Math.max(...x.i.map(dep))})(p.t);
+  const lit="#ffc83d",off="#7d8597",unk="#b4bccb";let wires="",boxes="";
+  const lay=x=>{
+    if(typeof x==="number")return {x:118,y:ys[x],v:!!sw[x],known:1};
+    const ch=x.i.map(lay),h=1+Math.max(...ch.map(c=>c.h||0)),gx=D===1?215:h===1?180:285,gy=ch.reduce((a,c)=>a+c.y,0)/ch.length,k=ch.length;
+    const unknownBox=x.g==="?"&&!FU.sel,g=x.g==="?"?FU.sel:x.g,w=g&&FUG[g].w.length>3?84:64,v=unknownBox?false:FUG[g].f(ch.map(c=>c.v)),known=FU.show&&!unknownBox&&ch.every(c=>c.known);
+    ch.forEach((c,j)=>{const py=gy+(j-(k-1)/2)*14,mx=Math.round((c.x+gx-w/2)/2),col=c.known?(c.v?lit:off):unk;
+      wires+=`<path d="M${c.x} ${c.y} H${mx} V${py} H${gx-w/2}" stroke="${col}" stroke-width="${c.known&&c.v?7:5}" fill="none" stroke-linejoin="round" ${c.known?"":`stroke-dasharray="6 6"`}/>`});
+    const cl=unknownBox?"#fff":FUG[g].c;
+    boxes+=`<g class="fu-box"><rect x="${gx-w/2}" y="${gy-24}" width="${w}" height="48" rx="12" fill="${cl}" stroke="${unknownBox?"#7d8597":"#fff"}" stroke-width="3" ${unknownBox?`stroke-dasharray="7 5"`:""}/>
+      <text x="${gx}" y="${gy+7}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${unknownBox?26:w>64?16:21}" fill="${unknownBox?"#7d8597":"#fff"}">${unknownBox?"?":FUG[g].w}</text>
+      ${known?`<circle cx="${gx+w/2-4}" cy="${gy-20}" r="7" fill="${v?lit:off}" stroke="#fff" stroke-width="2"/>`:""}</g>`;
+    return {x:gx+w/2,y:gy,v,known,h};
+  };
+  const o=lay(p.t),fire=FU.show&&o.known&&o.v,col=o.known?(o.v?lit:off):unk;
+  wires+=`<path d="M${o.x} ${o.y} H336 V182 H366" stroke="${col}" stroke-width="${o.known&&o.v?7:5}" fill="none" stroke-linejoin="round" ${o.known?"":`stroke-dasharray="6 6"`}/>`;
+  const stars=[[30,20],[150,14],[250,26],[330,12],[300,70],[70,240],[200,232],[120,70],[230,90],[420,30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.4}" fill="#fff" opacity=".8"/>`).join("");
+  let swi="";
+  ys.forEach((y,i)=>{const on=!!sw[i],lk=p.lock[i]!=null,fx=p.k!=="a"||lk,S=FUSW[i];
+    swi+=`<g class="fu-sw${fx?" fx":""}${i===FU.hl?" hintf":""}" data-s="${i}" ${fx||FU.busy?"":`tabindex="0" role="button"`} aria-label="Interrupteur ${S.n}, ${fuon(on)}${lk?", bloqué par un cadenas":""}">
+     <rect x="6" y="${y-25}" width="104" height="50" rx="14" fill="#fff" fill-opacity=".94" stroke="${S.c}" stroke-width="4"/>
+     <circle cx="25" cy="${y}" r="10" fill="${S.c}"/>
+     <rect x="42" y="${y-14}" width="52" height="28" rx="14" fill="${on?lit:"#c3c8d4"}" stroke="${on?"#d99a00":"#9aa1b0"}" stroke-width="2"/>
+     <circle cx="${on?80:56}" cy="${y}" r="11" fill="#fff" stroke="#6b7280" stroke-width="1.5"/>
+     ${lk?`<text x="102" y="${y-14}" font-size="18" text-anchor="middle">🔒</text>`:""}
+     <circle cx="118" cy="${y}" r="7" fill="${on?lit:off}" stroke="#fff" stroke-width="2"/></g>`});
+  const rk=`<g class="fu-rk${FU.go&&fire?" go":""}">
+    ${fire?`<g class="fu-fl"><path d="M376 204 q12 40 12 44 q0 -4 12 -44Z" fill="#ff9f1c"/><path d="M381 204 q7 26 7 30 q0 -4 7 -30Z" fill="#ffe066"/></g>`:""}
+    <path d="M368 170 l-16 30 h16Z M408 170 l16 30 h-16Z" fill="#e8384f"/>
+    <rect x="372" y="196" width="32" height="10" rx="3" fill="#6b7280"/>
+    <path d="M368 200 V96 Q368 58 388 34 Q408 58 408 96 V200Z" fill="#f4f6fb" stroke="#c7cbd6" stroke-width="2"/>
+    <path d="M373 62 Q380 46 388 34 Q396 46 403 62Z" fill="#e8384f"/>
+    <circle cx="388" cy="108" r="15" fill="#bfe3ff" stroke="#3d7be0" stroke-width="4"/>
+    <ellipse cx="384" cy="98" rx="2.6" ry="7" fill="#d9a574"/><ellipse cx="392" cy="98" rx="2.6" ry="7" fill="#d9a574"/>
+    <circle cx="388" cy="112" r="7.5" fill="#d9a574"/><circle cx="385.5" cy="111" r="1.2" fill="#3a2414"/><circle cx="390.5" cy="111" r="1.2" fill="#3a2414"/><path d="M387 114 h2 l-1 1.4Z" fill="#ff7f9c"/>
+    <rect x="368" y="150" width="40" height="7" fill="#3d7be0"/>
+  </g>`;
+  const smoke=FU.show&&o.known&&!o.v?`<g fill="#c9ced8" opacity=".9"><circle cx="372" cy="214" r="8"/><circle cx="388" cy="218" r="10"/><circle cx="404" cy="213" r="8"/></g>`:"";
+  $("#fuBoard").innerHTML=`<svg viewBox="0 0 430 262" role="group" aria-label="Le tableau de lancement de la fusée de Pompon">
+   <defs><linearGradient id="fuSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b5a"/><stop offset="1" stop-color="#4a6fb5"/></linearGradient></defs>
+   <rect width="430" height="262" rx="22" fill="url(#fuSky)"/>${stars}
+   <circle cx="300" cy="34" r="16" fill="#fff6d6"/><circle cx="306" cy="30" r="16" fill="#2a3b70"/>
+   <path d="M0 236 H430 V240 Q430 262 408 262 H22 Q0 262 0 240Z" fill="#3aa655"/>
+   <rect x="350" y="206" width="76" height="30" rx="5" fill="#6b7280"/><path d="M356 214 h64" stroke="#ffc83d" stroke-width="4" stroke-dasharray="8 6"/>
+   <circle cx="366" cy="182" r="5" fill="#6b7280"/>
+   ${wires}${boxes}${swi}${smoke}${rk}</svg>`;
+  /* règles des boîtiers présents (ou proposés) */
+  const simple=D===1,gs=p.k==="b"?p.opts:[...new Set(fugates(p.t))];
+  $("#fuRules").innerHTML=p.k==="b"?"":gs.map(g=>`<li><button data-g="${g}" class="${FU.hr?"on":""}" aria-label="${furule(g,simple,n)} Touche pour l'écouter."><b style="background:${FUG[g].c}">${FUG[g].w}</b><span>${simple?fucap(FUG[g].r(n)):fucap(FUG[g].rf)}</span></button></li>`).join("");
+  let act="";
+  if(p.k==="a")act=`<button class="ch-go" data-a="go" ${FU.busy?"disabled":""}>🚀 Décollage !</button>`;
+  else if(p.k==="p")act=`<div class="fu-two"><button class="ch-go" data-a="oui" ${FU.busy?"disabled":""}>🚀 Elle décolle</button><button class="ch-go fu-no" data-a="non" ${FU.busy?"disabled":""}>🪨 Elle reste au sol</button></div>`;
+  else act=`<ul class="ca-clues fu-rules fu-pick">${p.opts.map(g=>`<li><button data-a="g:${g}" class="${FU.sel===g&&FU.busy?"ok":""}" ${FU.busy||FU.bad.includes(g)?"disabled":""} aria-label="Brancher le boîtier ${FUG[g].w}. ${FUG[g].r(2)}"><b style="background:${FUG[g].c}">${FUG[g].w}</b><span>${fucap(FUG[g].r(2))}</span></button></li>`).join("")}</ul>`;
+  $("#fuAct").innerHTML=act;
+}
+function futap(i){
+  if(!FU||FU.busy||FU.p.k!=="a"||FU.p.lock[i]!=null)return;
+  FU.sw[i]=FU.sw[i]?0:1;FU.show=0;FU.hl=-1;sTap();fudraw();
+  const f=$(`#fuBoard [data-s="${i}"]`);if(f&&(document.activeElement===document.body||document.activeElement?.closest?.("#fuBoard")))f.focus({preventScroll:true});
+}
+function fuwin(go,txt){
+  FU.busy=true;FU.show=1;FU.go=go;FU.good++;FU.combo++;const pts=(FU.tries?5:10)+(FU.combo>=3?5:0);FU.score+=pts;FU.hr=0;FU.hl=-1;
+  fumsg("ok",`${txt} +${pts}`);$("#fuSc").textContent=FU.score;$("#fuCombo").textContent=FU.combo>=2?`🔥 x${FU.combo}`:"";
+  fudraw();sOk();sparkle();const p=FU.p;setTimeout(()=>{if(FU&&FU.p===p)funext()},go?3000:2400);
+}
+const FUBRAVO=["Décollage réussi !","3, 2, 1… partez !","Bravo, ingénieur !","En route vers la Lune !"];
+function fugo(){
+  if(!FU||FU.busy||FU.p.k!=="a")return;const p=FU.p;
+  if(fuev(p.t,FU.sw))return fuwin(1,pick(FUBRAVO));
+  FU.combo=0;FU.tries++;FU.show=1;FU.hl=-1;sKo();$("#fuCombo").textContent="";
+  if(FU.tries===1){fudraw();fumsg("ko",`Pschhh… la fusée ne décolle pas. ${fuexpl(p.t,FU.sw)} Change des interrupteurs et réessaie.`)}
+  else{FU.busy=true;FU.sw=fusol(p.t,FU.sw,p.lock);FU.go=1;fudraw();
+    fumsg("ko",`Regarde la solution : ${fudesc(FU.sw)}. ${fuexpl(p.t,FU.sw)} On continue !`);setTimeout(()=>{if(FU&&FU.p===p)funext()},5200)}
+}
+function fupred(yes){
+  if(!FU||FU.busy||FU.p.k!=="p")return;const p=FU.p,v=fuev(p.t,p.s);
+  if(yes===v)return fuwin(v?1:0,v?"Bien vu, elle décolle !":"Bien vu, elle reste au sol !");
+  FU.combo=0;FU.tries++;FU.busy=true;FU.show=1;FU.go=v?1:0;sKo();$("#fuCombo").textContent="";fudraw();
+  fumsg("ko",`Raté ! ${fuexpl(p.t,p.s)} Donc la fusée ${v?"décolle":"reste au sol"}.`);setTimeout(()=>{if(FU&&FU.p===p)funext()},5200);
+}
+function fupick(g){
+  if(!FU||FU.busy||FU.p.k!=="b"||FU.bad.includes(g))return;const p=FU.p;FU.sel=g;
+  if(g===p.ans)return fuwin(1,`Oui, le boîtier ${FUG[g].w} ! ${fuexpl({g,i:[0,1]},p.s)}`);
+  FU.combo=0;FU.tries++;FU.show=1;FU.bad.push(g);sKo();$("#fuCombo").textContent="";
+  if(FU.tries===1){fudraw();fumsg("ko",`Pas celui-là : ${fuexpl({g,i:[0,1]},p.s)} Essaie un autre boîtier.`)}
+  else{FU.busy=true;FU.sel=p.ans;FU.go=1;fudraw();fumsg("ko",`Il fallait le boîtier ${FUG[p.ans].w} : ${fuexpl({g:p.ans,i:[0,1]},p.s)} On continue !`);setTimeout(()=>{if(FU&&FU.p===p)funext()},5200)}
+}
+function fuhint(){
+  if(!FU||FU.busy)return;const p=FU.p;
+  FU.hr=1;
+  if(p.k==="a"){
+    const s=fusol(p.t,FU.sw,p.lock),d=s.findIndex((v,i)=>v!==FU.sw[i]);
+    if(!FU.hk||d<0){FU.hk=1;fudraw();fumsg("",`💡 Relis la règle du boîtier. Pour l'instant, ${fudesc(FU.sw)}.`)}
+    else{FU.hl=d;fudraw();fumsg("",`💡 Essaie de changer l'interrupteur ${FUSW[d].n}.`)}
+    return}
+  if(p.k==="p"){
+    const inner=typeof p.t.i[0]==="object"?p.t.i[0]:null;fudraw();
+    fumsg("",inner?`💡 Commence par le premier boîtier : le boîtier ${FUG[inner.g].w} reçoit ${inner.i.map(x=>`le ${FUSW[x].n} ${fuon(p.s[x])}`).join(" et ")}. S'allume-t-il ?`:`💡 ${fucap(fudesc(p.s))}. Relis la règle du boîtier.`);return}
+  fudraw();fumsg("",`💡 ${fucap(fudesc(p.s))}. Pour chaque boîtier, relis sa règle : lequel s'allume ?`);
+}
+function fusay(){if(!FU)return;const p=FU.p,simple=typeof p.t.i.find(x=>typeof x==="object")==="undefined";
+  speak($("#fuMsg").textContent+" "+(p.k==="b"?p.opts:[...new Set(fugates(p.t))]).map(g=>furule(g,simple,p.n)).join(" "))}
+function fufinish(){
+  const st=FU.good>=6?3:FU.good>=5?2:FU.good>=3?1:0;
+  endScreen("fusee",FU.l,st,`${FU.good} lancements réussis sur ${FUNB} · ${FU.score} points${st?"":" · Il faut 3 lancements réussis pour gagner une étoile."}`);
+}
+$("#fuBoard").onclick=e=>{const t=e.target.closest("[data-s]");if(t)futap(+t.dataset.s)};
+$("#fuBoard").onkeydown=e=>{const t=e.target.closest("[data-s]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();futap(+t.dataset.s)}};
+$("#fuAct").onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="go")fugo();else if(a==="oui")fupred(true);else if(a==="non")fupred(false);else if(a.startsWith("g:"))fupick(a.slice(2))};
+$("#fuRules").onclick=e=>{const b=e.target.closest("[data-g]");if(b&&FU)speak(b.getAttribute("aria-label").replace(" Touche pour l'écouter.",""))};
+$("#fuHint").onclick=fuhint;
+$("#fuSay").onclick=fusay;
+$("#fuQuit").onclick=()=>{if(canSay)speechSynthesis.cancel();FU=null;renderLevels("fusee");show("levels")};
+document.addEventListener("keydown",e=>{
+  if(!$("#v-fusee").classList.contains("on")||!FU||FU.busy||e.target.closest("button,[data-s]"))return;
+  if(FU.p.k==="a"&&/^[1-3]$/.test(e.key)&&+e.key<=FU.p.n)futap(+e.key-1);else if(e.key==="Enter"&&FU.p.k==="a"){e.preventDefault();fugo()}
+});
+
 function sparkle(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const cols=["#f26b1d","#3aa655","#ffc83d","#8c6bd1"],cx=innerWidth/2,cy=innerHeight/3;
@@ -1922,6 +2158,7 @@ const RUN={
  heure:{v:"heure",tot:10,u:"Question",get:()=>H,set:s=>{H=s},next:()=>hnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#hzLv").textContent="Niveau "+(s.l+1)}},
  fractions:{v:"fractions",tot:10,u:"Question",get:()=>FR,set:s=>{FR=s},next:()=>fnext(),done:s=>s.busy,keep:["tries"],hdr:s=>{$("#frLv").textContent="Niveau "+(s.l+1)}},
  carotte:{v:"carotte",tot:QNB,u:"Énigme",qk:"p",get:()=>CA,set:s=>{CA=s},next:()=>qnext(),done:s=>s.busy,keep:["tries","x"],after:()=>qdraw(),hdr:s=>{$("#caLv").textContent="Niveau "+(s.l+1)}},
+ fusee:{v:"fusee",tot:FUNB,u:"Lancement",qk:"p",get:()=>FU,set:s=>{FU=s},next:()=>funext(),done:s=>s.busy,keep:["tries","sw","bad"],after:()=>fudraw(),hdr:s=>{$("#fuLv").textContent="Niveau "+(s.l+1)}},
  chemin:{v:"chemin",tot:CNB,u:"Chemin",qk:"p",get:()=>C,set:s=>{C=s},next:()=>cnext(),done:s=>!!s.fin||s.tries>=2,keep:["tries"],hdr:s=>{$("#chLv").textContent="Niveau "+(s.l+1)}}
 };
 RUN.accords={...RUN.mots,u:"Question"};RUN.relecture={...RUN.mots};
