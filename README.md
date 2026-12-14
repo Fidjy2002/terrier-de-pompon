@@ -1,6 +1,6 @@
 # Le terrier de Pompon
 
-Jeux éducatifs de maths et de français pour le CE1, avec Pompon le lapin.
+Jeux éducatifs de maths, de français et de logique pour le CE1, avec Pompon le lapin (dont « La fusée de Pompon », une initiation aux ET, OU, PAS).
 Site statique en HTML/CSS/JS, sans dépendance, installable comme application (PWA) et jouable hors ligne.
 
 **Jouer :** https://fidjy2002.github.io/terrier-de-pompon/
